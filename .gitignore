@@ -17,6 +17,9 @@
 /node_modules0101
 npm-debug.log
 yarn-error.log
+/Next-JS-Project/*
+/dist-Build
+*Guideline-Notes
 
 # IDEs and editors
 .idea/
