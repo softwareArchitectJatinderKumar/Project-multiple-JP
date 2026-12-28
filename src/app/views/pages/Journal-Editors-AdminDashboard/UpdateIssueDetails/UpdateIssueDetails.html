@@ -1,275 +1,272 @@
 <app-topslider></app-topslider>
 <app-EditorHeader></app-EditorHeader>
 
+<!-- Full-page Loader -->
 <div class="full-page-loader" *ngIf="isLoadingPage" aria-label="Loading">
   <div class="loader-spinner">
-    <span class="material-icons lg-48 spin-icon">autorenew</span>
+    <span class="material-icons spin-icon">autorenew</span>
+    <span class="loader-label">Loading issues...</span>
   </div>
 </div>
 
-<div class="vh-150 d-flex p-2 align-items-center justify-content-center" *ngIf="!isLoadingPage">
+<div class="dashboard-page py-4 px-3 px-lg-4" *ngIf="!isLoadingPage">
   <div class="container-fluid">
-    <div class="row">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body m-5">
-          <h1 class="text-center themeClr">All Issues Details</h1>
+    <!-- Page Header & Journal Selector -->
+    <div class="page-header-card mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-6 d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <div>
+            <h1 class="page-title mb-1">Edit Publication Details</h1>
+            <p class="page-subtitle mb-0">Modify metadata, volume/issue numbers, authors, or replace publication PDFs</p>
+          </div>
         </div>
-        <div class="container-fluid d-flex justify-content-center">
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label fs-3">Select Journal for Action</label>
-            </div>
-            <div class="col-md-4 mb-3">
-              <select id="reviewerDropdown" class="form-select" [(ngModel)]="JournalTitle" name="journalId" required
-                (change)="setJournalId()">
-                <option value="" disabled>Select Journal</option>
-                <option *ngFor="let journalLists of journalListsData" [value]="journalLists.id">
-                  {{ journalLists.journalTitle }}
-                </option>
-              </select>
-            </div>
+        <div class="col-lg-6">
+          <label for="reviewerDropdown" class="form-label selector-label mb-1">
+            <i class="bi bi-journal-bookmark me-1"></i> Select Journal for Action
+          </label>
+          <select id="reviewerDropdown" class="form-select journal-select" [(ngModel)]="JournalTitle" name="journalId"
+            required (change)="setJournalId()">
+            <option value="" disabled>-- Select Journal --</option>
+            <option *ngFor="let journalLists of journalListsData" [value]="journalLists.id">
+              {{ journalLists.journalTitle }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journal Data Loading Spinner -->
+    <div *ngIf="isLoadingJournal" class="loading-inline-card text-center py-5">
+      <div class="spinner-border text-brand" role="status">
+        <span class="visually-hidden">Loading journal issues...</span>
+      </div>
+      <p class="text-muted small mt-3 mb-0 fw-semibold">Loading journal issues...</p>
+    </div>
+
+    <!-- Issues Table Card -->
+    <div *ngIf="!isLoadingJournal">
+      <div class="content-card" *ngIf="JournalIssuesData.length > 0; else NoData">
+        <div class="card-toolbar d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h2 class="h6 fw-bold text-dark mb-0">
+            <i class="bi bi-collection me-2 text-brand"></i> All Issues Details
+          </h2>
+          <span class="stat-pill">
+            Total Issues: <strong>{{ JournalIssuesData.length }}</strong>
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle dashboard-table mb-0">
+            <thead>
+              <tr>
+                <th *ngFor="let col of displayedEditorColumns">{{ displayedEditorColumnHeaders[col] }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of paginatedJournalIssuesData">
+                <td *ngFor="let col of displayedEditorColumns">
+                  <ng-container [ngSwitch]="col">
+                    <button *ngSwitchCase="'issueFileName'" class="btn btn-sm btn-icon-dark" title="View Issue File"
+                      (click)="onSelectFileEditorX(row[col])">
+                      <i class="bi bi-file-earmark-text"></i>
+                    </button>
+                    <button *ngSwitchCase="'Action'" class="btn btn-sm btn-brand" title="Edit Issue"
+                      (click)="onEditIssue(row)" data-bs-toggle="modal" data-bs-target="#UpdateIssueDetailsModal">
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <span *ngSwitchDefault>{{ row[col] }}</span>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="small text-muted">
+            Page <strong>{{ currentPageEditor }}</strong> of <strong>{{ totalPagesEditor }}</strong>
+          </span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageEditor()"
+              [disabled]="currentPageEditor === 1">
+              <i class="bi bi-chevron-left me-1"></i> Previous
+            </button>
+            <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageEditor()"
+              [disabled]="currentPageEditor === totalPagesEditor">
+              Next <i class="bi bi-chevron-right ms-1"></i>
+            </button>
           </div>
         </div>
       </div>
+
+      <ng-template #NoData>
+        <div class="empty-state-card text-center">
+          <div class="empty-icon empty-icon-danger mx-auto mb-3">
+            <i class="bi bi-journal-x"></i>
+          </div>
+          <h2 class="h5 fw-bold text-dark mb-1">No Volume Issues Data Found</h2>
+          <p class="text-muted mb-0">Select a journal above to view and edit published issues.</p>
+        </div>
+      </ng-template>
     </div>
   </div>
 </div>
 
-<div *ngIf="isLoadingJournal" class="d-flex justify-content-center my-5">
-  <div class="spinner-border text-primary" role="status">
-    <span class="visually-hidden">Loading journal issues...</span>
-  </div>
-</div>
-
-<div class="d-flex p-2 align-items-center justify-content-center" *ngIf="!isLoadingPage">
-  <div class="container-fluid" *ngIf="!isLoadingJournal">
-    <div class="row" *ngIf="JournalIssuesData.length > 0; else NoData">
-      <div class="col-md-12 stretch-card">
-        <div class="card">
-          <div class="card-body">
-            <div class="table-responsive tableHeight">
-              <table class="table table-bordered">
-                <thead>
-                  <tr>
-                    <th *ngFor="let col of displayedEditorColumns">{{ displayedEditorColumnHeaders[col] }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of paginatedJournalIssuesData">
-                    <td *ngFor="let col of displayedEditorColumns">
-                      <ng-container [ngSwitch]="col">
-                        <button *ngSwitchCase="'issueFileName'" class="btn btn-dark btn-sm"
-                          (click)="onSelectFileEditorX(row[col])">
-                          <i class="bi bi-file-earmark-text"></i> 
-                        </button>
-                        <button *ngSwitchCase="'Action'" class="btn btn-primary btn-sm" (click)="onEditIssue(row)"
-                          data-bs-toggle="modal" data-bs-target="#UpdateIssueDetailsModal">
-                          <i class="bi bi-pencil-square"></i> 
-                        </button>
-                        <span *ngSwitchDefault>{{ row[col] }}</span>
-                      </ng-container>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="pagination-controls">
-                <button (click)="previousPageEditor()" [disabled]="currentPageEditor === 1">Previous</button>
-                <span>Page {{ currentPageEditor }} of {{ totalPagesEditor }}</span>
-                <button (click)="nextPageEditor()" [disabled]="currentPageEditor === totalPagesEditor">Next</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <ng-template #NoData>
-      <div class="themeClr tableHeight">
-        <h1 class="fs-2 text-center vh-50 p-3 m-4 text-danger">No Volume issues data Found</h1>
-      </div>
-    </ng-template>
-  </div>
-</div>
-
-
+<!-- Edit Issue Details Modal -->
 <div class="modal fade" id="UpdateIssueDetailsModal" tabindex="-1" aria-labelledby="UpdateIssueDetailsModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="UpdateIssueDetailsModalLabel">Edit Issue Details (ID: {{ IssueIdToUpdate }})</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-dark">
+        <h5 class="modal-title" id="UpdateIssueDetailsModalLabel">
+          <i class="bi bi-pencil-square me-2"></i> Edit Issue Details (ID: {{ IssueIdToUpdate }})
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form [formGroup]="editIssueForm" (ngSubmit)="onUpdateDetails()">
-
-          <div class="row mt-3 g-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Volume <span class="text-danger ms-3 ">*</span></label>
-            </div>
-            <div class="col-md-9 d-flex justify-content-start align-items-center">
-              <button class="btn btn-dark" type="button" (click)="UpdateVolume2()"
-                [disabled]="editIssueForm.get('VolumeId')?.value <= VolumeNumber">
-                <i class="bi bi-dash-lg"></i>
-              </button>
-              <input type="text" id="VolumeId" formControlName="VolumeId" class="form-control w-50 m-3"
-                placeholder="Enter VolumeId"
-                [ngClass]="{' is-invalid': editFormControls['VolumeId'].invalid && (editFormControls['VolumeId'].touched || isUpdateFormSubmitted)}" />
-              <div *ngIf="editFormControls['VolumeId'].invalid && (editFormControls['VolumeId'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
-                Please enter a validVolumeId Number.
+          <!-- Volume & Issue Steppers -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Volume <span class="text-danger">*</span></label>
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-stepper" type="button" (click)="UpdateVolume2()"
+                  [disabled]="editIssueForm.get('VolumeId')?.value <= VolumeNumber">
+                  <i class="bi bi-dash-lg"></i>
+                </button>
+                <input type="text" id="VolumeId" formControlName="VolumeId" class="form-control text-center fw-bold"
+                  placeholder="Enter VolumeId"
+                  [ngClass]="{'is-invalid': editFormControls['VolumeId'].invalid && (editFormControls['VolumeId'].touched || isUpdateFormSubmitted)}" />
+                <button class="btn btn-stepper" type="button" (click)="UpdateVolume()"
+                  [disabled]="editIssueForm.get('VolumeId')?.value >= (+VolumeNumber + 1)">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
               </div>
-          
-              <button class="btn btn-dark" type="button" (click)="UpdateVolume()"
-                [disabled]="editIssueForm.get('VolumeId')?.value >= (+VolumeNumber + 1)">
-                <i class="bi bi-plus-lg"></i>
-              </button>
+              <div *ngIf="editFormControls['VolumeId'].invalid && (editFormControls['VolumeId'].touched || isUpdateFormSubmitted)"
+                class="invalid-msg mt-1">
+                Please enter a valid Volume Number.
+              </div>
             </div>
-          </div>
-          <div class="row mt-3 g-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Issue Number <span class="text-danger ms-3 ">*</span></label>
-            </div>
-            <div class="col-md-9 d-flex justify-content-start align-items-center">
-              <button class="btn btn-dark" type="button" (click)="UpdateVolume2()"
-                [disabled]="editIssueForm.get('issueNumber')?.value <= issueNumber">
-                <i class="bi bi-dash-lg"></i>
-              </button>
-              <input type="text" id="issueNumber" formControlName="IssueNumber" class="form-control w-50 m-3"
-                placeholder="Enter issueNumber"
-                [ngClass]="{' is-invalid': editFormControls['IssueNumber'].invalid && (editFormControls['IssueNumber'].touched || isUpdateFormSubmitted)}" />
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Issue Number <span class="text-danger">*</span></label>
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-stepper" type="button" (click)="UpdateVolume2()"
+                  [disabled]="editIssueForm.get('issueNumber')?.value <= issueNumber">
+                  <i class="bi bi-dash-lg"></i>
+                </button>
+                <input type="text" id="issueNumber" formControlName="IssueNumber" class="form-control text-center fw-bold"
+                  placeholder="Enter issueNumber"
+                  [ngClass]="{'is-invalid': editFormControls['IssueNumber'].invalid && (editFormControls['IssueNumber'].touched || isUpdateFormSubmitted)}" />
+                <button class="btn btn-stepper" type="button" (click)="UpdateVolume()"
+                  [disabled]="editIssueForm.get('issueNumber')?.value >= (+issueNumber + 1)">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+              </div>
               <div *ngIf="editFormControls['IssueNumber'].invalid && (editFormControls['IssueNumber'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
+                class="invalid-msg mt-1">
                 Please enter a valid Issue Number.
               </div>
-          
-              <button class="btn btn-dark" type="button" (click)="UpdateVolume()"
-                [disabled]="editIssueForm.get('issueNumber')?.value >= (+issueNumber + 1)">
-                <i class="bi bi-plus-lg"></i>
-              </button>
             </div>
           </div>
-          <div class="row mt-3 g-3">
 
-            <div class="row mt-3 g-3">
-              <div class="col-md-3">
-                <label class="form-label fs-5 fw-bolder">
-                  Author Name <span class="text-danger ms-3">*</span>
-                </label>
+          <div class="row g-3">
+            <!-- Author Name -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Author Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" placeholder="Enter author name and press Enter or Comma"
+                [(ngModel)]="authorInput" [ngModelOptions]="{ standalone: true }" name="AuthorNameInput"
+                (keydown)="handleAuthorKeyDown($event)" (focus)="showBadge = true" />
+              <div *ngIf="showBadge" class="mt-2">
+                <span class="badge-hint">
+                  <i class="bi bi-info-circle me-1"></i> Multiple authors accepted. Press Enter or Comma.
+                </span>
               </div>
-              <div class="col-md-9">
-                <input type="text" class="form-control" placeholder="Enter author name and press Enter or Comma"
-                  [(ngModel)]="authorInput" [ngModelOptions]="{ standalone: true }" name="AuthorNameInput"
-                  (keydown)="handleAuthorKeyDown($event)" (focus)="showBadge = true" />
-
-
-                <div *ngIf="showBadge" class="mt-1">
-                  <span class="badge bg-info text-dark">Multiple authors accepted. Press Enter or Comma.</span>
-                </div>
-
-                <div *ngIf="authors.length === 0 && isUpdateFormSubmitted" class="text-danger mt-1">
-                  Please enter at least one author.
-                </div>
-
-                <div class="mt-2">
-                  <span *ngFor="let author of authors; let i = index" class="badge bg-secondary me-1">
-                    {{ author }}
-                    <button type="button" class="btn-close btn-close-white btn-sm ms-1" aria-label="Remove"
-                      (click)="removeAuthor(i)"></button>
-                  </span>
-                </div>
+              <div *ngIf="authors.length === 0 && isUpdateFormSubmitted" class="invalid-msg mt-1">
+                Please enter at least one author.
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-2" *ngIf="authors.length > 0">
+                <span *ngFor="let author of authors; let i = index" class="author-chip">
+                  <i class="bi bi-person me-1"></i>{{ author }}
+                  <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Remove"
+                    (click)="removeAuthor(i)"></button>
+                </span>
               </div>
             </div>
 
-          </div>
-
-
-          <div class="row mt-3 g-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Page Number <span class="text-danger ms-3 ">*</span></label>
-            </div>
-            <div class="col-md-9">
+            <!-- Page Number -->
+            <div class="col-md-6">
+              <label for="PageNumber" class="form-label fw-semibold">Page Number <span class="text-danger">*</span></label>
               <input type="text" id="PageNumber" formControlName="PageNumber" class="form-control"
-                placeholder="Enter PageNumber"
+                placeholder="Enter Page Number"
                 [ngClass]="{'is-invalid': editFormControls['PageNumber'].invalid && (editFormControls['PageNumber'].touched || isUpdateFormSubmitted)}" />
-              <div
-                *ngIf="editFormControls['PageNumber'].invalid && (editFormControls['PageNumber'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
+              <div *ngIf="editFormControls['PageNumber'].invalid && (editFormControls['PageNumber'].touched || isUpdateFormSubmitted)"
+                class="invalid-msg mt-1">
                 Please enter a valid Page Number.
               </div>
             </div>
-          </div>
 
-          <div class="row mt-3 mb-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Publication Title<span class="text-danger ms-3 ">*</span></label>
-            </div>
-            <div class="col-md-9">
-              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title "
-                [ngClass]="{'is-invalid': editFormControls['IssueTitle'].invalid && (editFormControls['IssueTitle'].touched || isUpdateFormSubmitted)}">
-              <div
-                *ngIf="editFormControls['IssueTitle'].invalid && (editFormControls['IssueTitle'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
-                Please enter a valid Issue Title.
-              </div>
-            </div>
-          </div>
-
-          <div class="row mt-3 mb-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Publish Date</label>
-            </div>
-            <div class="col-md-9">
+            <!-- Publish Date -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Publish Date</label>
               <input type="date" class="form-control" formControlName="PublishDate"
                 [ngClass]="{'is-invalid': editFormControls['PublishDate'].invalid && (editFormControls['PublishDate'].touched || isUpdateFormSubmitted)}">
-              <div
-                *ngIf="editFormControls['PublishDate'].invalid && (editFormControls['PublishDate'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
+              <div *ngIf="editFormControls['PublishDate'].invalid && (editFormControls['PublishDate'].touched || isUpdateFormSubmitted)"
+                class="invalid-msg mt-1">
                 Please enter a valid Publish Date.
               </div>
             </div>
-          </div>
 
-          <div class="row mt-3 mb-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Update Issue File (PDF)</label>
+            <!-- Publication Title -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Publication Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title"
+                [ngClass]="{'is-invalid': editFormControls['IssueTitle'].invalid && (editFormControls['IssueTitle'].touched || isUpdateFormSubmitted)}">
+              <div *ngIf="editFormControls['IssueTitle'].invalid && (editFormControls['IssueTitle'].touched || isUpdateFormSubmitted)"
+                class="invalid-msg mt-1">
+                Please enter a valid Issue Title.
+              </div>
             </div>
-            <div class="col-md-9">
+
+            <!-- Update Issue File -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Update Issue File (PDF)</label>
               <input type="file" (change)="onFileSelectedIssueFile($event)" class="form-control"
                 placeholder="Issue File" accept=".pdf, *.7z, *.zip, *.rar, *.doc">
               <div class="form-text mt-1">
-                Currently selected file: <strong>{{ IssueFileName || selectedIssueData?.issueFileName || 'No new file selected' }}</strong>
+                <i class="bi bi-paperclip me-1"></i>
+                Currently selected file:
+                <strong>{{ IssueFileName || selectedIssueData?.issueFileName || 'No new file selected' }}</strong>
               </div>
               <div *ngIf="!IssueFileData && isUpdateFormSubmitted && !selectedIssueData?.issueFileName"
-                class="text-danger">
+                class="invalid-msg mt-1">
                 Please select a file for the issue.
               </div>
             </div>
-          </div>
 
-
-          <div class="row g-3">
-            <div class="col-md-3">
-              <label class="form-label fs-5 fw-bolder">Issue Description <span
-                  class="text-danger ms-3 ">*</span></label>
-            </div>
-            <div class="col-md-9">
+            <!-- Issue Description -->
+            <div class="col-12">
+              <label for="IssueDescription" class="form-label fw-semibold">Issue Description <span class="text-danger">*</span></label>
               <textarea id="IssueDescription" formControlName="IssueDescription" class="form-control"
-                placeholder="Enter IssueDescription"
+                placeholder="Enter Issue Description"
                 [ngClass]="{'is-invalid': editFormControls['IssueDescription'].invalid && (editFormControls['IssueDescription'].touched || isUpdateFormSubmitted)}"
-                rows="2"></textarea>
-              <div
-                *ngIf="editFormControls['IssueDescription'].invalid && (editFormControls['IssueDescription'].touched || isUpdateFormSubmitted)"
-                class="text-danger">
+                rows="3"></textarea>
+              <div *ngIf="editFormControls['IssueDescription'].invalid && (editFormControls['IssueDescription'].touched || isUpdateFormSubmitted)"
+                class="invalid-msg mt-1">
                 Please enter a valid Issue Description.
               </div>
             </div>
-
           </div>
 
-          <div class="mt-4">
-            <button type="submit" class="btn btn-success"
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success px-4"
               [disabled]="editIssueForm.invalid || !authors.length || isLoading">
-              <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              <i *ngIf="!isLoading" class="bi bi-check2-circle me-1"></i>
               {{ isLoading ? 'Updating...' : 'Update Details' }}
             </button>
           </div>
