@@ -8,7 +8,7 @@ import { MaterialModule } from 'src/material.module';
 const routes: Routes = [
   {
     path: '',
-    component: EdsManageUserComponent, 
+    component: EdsManageUserComponent,
   }
 ]
 
@@ -18,7 +18,7 @@ const routes: Routes = [
       RouterModule.forChild(routes),
       MaterialModule,
     ],
-  
+
   })
 export class EdsManageUserModule { }
 

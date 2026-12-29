@@ -1,84 +1,116 @@
-<header *ngIf="LoginStatus === true">
-    <div class="container-fluid">
-        <nav class="navbar navbar-expand-lg ">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+<header class="editor-header shadow-sm" *ngIf="LoginStatus === true">
+  <div class="container-fluid px-3 px-lg-4">
+    <nav class="navbar navbar-expand-lg py-2">
+      <!-- Brand / Logo -->
+      <a class="navbar-brand d-flex align-items-center gap-2 me-lg-4" routerLink="/">
+        <img src="assets/images/logo/logo.svg" alt="LPU e-Journals" class="brand-logo" />
+      </a>
 
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul *ngIf="show" class="navbar-nav me-auto mb-2 mb-lg-0">
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+        data-bs-target="#edsNavbarContent" aria-controls="edsNavbarContent" aria-expanded="false"
+        aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="policiesDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Editorial Board
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="policiesDropdown">
-
-                            <li><a class="dropdown-item" (click)="VisitPage('EdsEditorDashboard')">Manage Members</a>
-                            </li>
-                        </ul>
-                    </li>
-                    <!-- <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="policiesDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Manuscript
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="policiesDropdown">
-                            <li><a class="dropdown-item" (click)="VisitPage('EdsManageManuscript')">Disable
-                                    Manuscript</a></li>
-                        </ul>
-                    </li> -->
-
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="UserDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Manage User 
-                        </a>
-                        <ul class="dropdown-menu dropDownWidth" aria-labelledby="UserDropdown">
-                            <li><a class="dropdown-item" (click)="VisitUserPage('E',0,'EdsManageUser')">Editor </a>                            </li>
-                            <li><a class="dropdown-item" (click)="VisitUserPage('E',1,'EdsManageUser')">Author </a>                            </li>
-                            <li><a class="dropdown-item" (click)="VisitUserPage('E',2,'EdsManageUser')">Reviewer </a>                          </li>
-                            <li><a class="dropdown-item" (click)="VisitUserPage('E',4,'EdsManageUser')">Managing Editor </a>                   </li>
-                            <!-- <li><a class="dropdown-item" (click)="VisitUserPage('E',99,'EdsManageUser')">View all </a>                          </li> -->
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="AccountDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Account Setting
-                        </a>
-                        <ul class="dropdown-menu dropDownWidth" aria-labelledby="AccountDropdown">
-                            <li><a class="dropdown-item" (click)="Logout()">Logout </a> </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-
-            <a class="navbar-brand mx-0" routerLink="/">
-                <img src="assets/images/logo/logo.svg" height="80rem" width="80rem" />
+      <div class="collapse navbar-collapse" id="edsNavbarContent">
+        <ul *ngIf="show" class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <!-- Editorial Board -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="edsBoardDropdown" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-badge me-1"></i> Editorial Board
             </a>
-        </nav>
-    </div>
-</header>
-<div class="container-fluid  mt-4 ">
-    <div class="card">
-        <div class="card-body">
-            <div class="row d-flex justify-content-">
-                <div class="col-4 text-center">
-                    <label class=" form-label fw-bolder">{{this.candidateName}}
-                    </label>
-                </div>
-                <div class="col-4 text-center">
-                    <label class="text-success  fs-5 fw-bolder "> Lpu e-Journal Editors Dashboard </label>
-                </div>
-                <div class="col-4 text-center">
-                    <label class="form-label text-dark fw-bolder"> {{this.departmentName}} </label>
-                </div>
-            </div>
+            <ul class="dropdown-menu editor-dropdown-menu" aria-labelledby="edsBoardDropdown">
+              <li>
+                <a class="dropdown-item" (click)="VisitPage('EdsEditorDashboard')">
+                  <i class="bi bi-people me-2 text-muted"></i> Manage Members
+                </a>
+              </li>
+            </ul>
+          </li>
 
+          <!-- Manage User -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="UserDropdown" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-people me-1"></i> Manage User
+            </a>
+            <ul class="dropdown-menu editor-dropdown-menu" aria-labelledby="UserDropdown">
+              <li>
+                <a class="dropdown-item" (click)="VisitUserPage('E',0,'EdsManageUser')">
+                  <i class="bi bi-person-workspace me-2 text-muted"></i> Editor
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" (click)="VisitUserPage('E',1,'EdsManageUser')">
+                  <i class="bi bi-pen me-2 text-muted"></i> Author
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" (click)="VisitUserPage('E',2,'EdsManageUser')">
+                  <i class="bi bi-clipboard-check me-2 text-muted"></i> Reviewer
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" (click)="VisitUserPage('E',4,'EdsManageUser')">
+                  <i class="bi bi-award me-2 text-muted"></i> Managing Editor
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+
+        <!-- Account Setting (aligned right) -->
+        <ul *ngIf="show" class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle account-pill" href="javascript:void(0)" id="AccountDropdown"
+              role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-shield-lock me-1"></i> Account
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end editor-dropdown-menu" aria-labelledby="AccountDropdown">
+              <li>
+                <a class="dropdown-item text-danger" (click)="Logout()">
+                  <i class="bi bi-box-arrow-right me-2"></i> Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- Editor Profile & Dashboard Banner -->
+<div class="container-fluid px-3 px-lg-4 mt-3">
+  <div class="editor-status-banner">
+    <div class="row align-items-center g-2">
+      <div class="col-md-4 d-flex align-items-center gap-2 justify-content-center justify-content-md-start">
+        <div class="banner-avatar">
+          <i class="bi bi-person-fill"></i>
         </div>
+        <div class="text-start">
+          <div class="banner-label">Logged in as</div>
+          <div class="banner-value">{{ this.candidateName || 'Editor' }}</div>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center">
+        <div class="banner-title">
+          <i class="bi bi-mortarboard-fill me-2 banner-accent"></i>
+          <span>LPU e-Journal Editors Dashboard</span>
+        </div>
+      </div>
+
+      <div class="col-md-4 d-flex align-items-center gap-2 justify-content-center justify-content-md-end">
+        <div class="text-center text-md-end">
+          <div class="banner-label">Department</div>
+          <div class="banner-value">{{ this.departmentName || 'Editorial Board' }}</div>
+        </div>
+        <div class="banner-avatar banner-avatar-subtle d-none d-md-flex">
+          <i class="bi bi-building"></i>
+        </div>
+      </div>
     </div>
+  </div>
 </div>

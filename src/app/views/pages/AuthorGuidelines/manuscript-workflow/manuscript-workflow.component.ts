@@ -7,7 +7,7 @@ import { LpujournalbookService } from 'src/app/_services/lpujournalbook.service'
 @Component({
   selector: 'app-MenuScript-workflow',
   templateUrl: './manuscript-workflow.component.html',
-  standalone: false,styleUrls: ['./manuScript-workflow.component.scss']
+  standalone: false,styleUrls: ['./manuscript-workflow.component.scss']
 })
 export class ManuScriptWorkflowComponent implements OnInit {
   BookId: any;

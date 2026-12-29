@@ -2,185 +2,159 @@
 <app-journalmenubar></app-journalmenubar>
 <app-EDEditorHeader></app-EDEditorHeader>
 
-<div class="vh-150 d-flex p-2 align-items-center justify-content-center">
-  <div class="container-fluid ">
-    <div class="row">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body m-5 ">
-          <h1 class="text-center themeClr"> Manuscript Details</h1>
+<section class="rw-page py-4 px-3 px-lg-4">
+  <div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header-card mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-file-earmark-text-fill"></i>
+          </div>
+          <div>
+            <h1 class="page-title mb-1">Manuscript Details</h1>
+            <p class="page-subtitle mb-0">View submitted manuscripts, assign reviewers, and manage editorial actions</p>
+          </div>
         </div>
+        <span class="stat-pill" *ngIf="EditorData.length > 0">
+          <i class="bi bi-files me-1"></i> Total Records: <strong>{{ EditorData.length }}</strong>
+        </span>
       </div>
     </div>
-  </div>
-</div>
-<div class="d-flex p-2 align-items-center justify-content-center tableHeight">
-  <div class="container-fluid ">
-    <div class="row">
-      <div class="col-md-12" *ngIf="EditorData.length > 0; else NoData">
-        <div class="table-responsive">
-          <table class="table table-bordered">
-            <thead>
-              <tr>
-                <th *ngFor="let col of displayedEditorColumns">
-                  {{ displayedEditorColumnHeaders[col] }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of paginatedEditorData">
-                <td *ngFor="let col of displayedEditorColumns">
-                  <ng-container [ngSwitch]="col">
-                    <button *ngSwitchCase="'fileUrl'" class="btn btn-dark btn-sm"
-                      (click)="onSelectFileEditorX(row[col])">
-                      <i class="bi bi-file-earmark-text"></i>
+
+    <!-- Table Card -->
+    <div class="content-card" *ngIf="EditorData.length > 0; else NoData">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle dashboard-table mb-0">
+          <thead>
+            <tr>
+              <th *ngFor="let col of displayedEditorColumns">
+                {{ displayedEditorColumnHeaders[col] }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of paginatedEditorData">
+              <td *ngFor="let col of displayedEditorColumns">
+                <ng-container [ngSwitch]="col">
+                  <button *ngSwitchCase="'fileUrl'" class="btn btn-sm btn-brand-dark" title="View File"
+                    (click)="onSelectFileEditorX(row[col])">
+                    <i class="bi bi-file-earmark-text"></i>
+                  </button>
+
+                  <span *ngSwitchCase="'reviewerAssigned'">
+                    <button *ngIf="row[col] == null; else NA" class="btn btn-sm btn-soft-success"
+                      title="Assign Reviewer" (click)="onTakeAction(row)" data-bs-toggle="modal"
+                      data-bs-target="#assignReviewerModal">
+                      <i class="bi bi-person-plus me-1"></i> Assign
                     </button>
-                    <span *ngSwitchCase="'reviewerAssigned'">
-                      <button *ngIf="row[col]==null; else NA" class="btn btn-success btn-sm me-4"
-                        (click)="onTakeAction(row)" data-bs-toggle="modal"
-                        data-bs-target="#assignReviewerModal">
-                        <i class="bi bi-circle"></i>
-                      </button>                                    
+                  </span>
+                  <ng-template #NA>
+                    <span class="badge-soft badge-soft-success">
+                      <i class="bi bi-check-circle me-1"></i> Reviewer Assigned
                     </span>
-                    <ng-template #NA>
-                      <div class="themeClr">
-                        <span class="text-success ">
-                          Reviewer Assigned
-                          <!-- Current Reviewer <br/>{{row[col]}}  -->
-                        </span>
-                      </div>
-                    </ng-template>
-                    <span *ngSwitchCase="'manuScriptTitle'">
-                      <span [ngClass]="{'text-danger me-2': !row[col]?.length}">
-                        {{ row[col]?.length ? row[col] : 'Not Provided' }}
-                      </span>
+                  </ng-template>
+
+                  <span *ngSwitchCase="'manuScriptTitle'">
+                    <span [ngClass]="!row[col]?.length ? 'text-danger fw-semibold small' : 'fw-semibold text-dark'">
+                      {{ row[col]?.length ? row[col] : 'Not Provided' }}
                     </span>
-                    <span *ngSwitchCase="'journalId'">
-                      <button  class="btn btn-danger btn-sm"
-                      (click)="onDeleteAction(row)" >
+                  </span>
+
+                  <span *ngSwitchCase="'journalId'">
+                    <button class="btn btn-sm btn-soft-danger" title="Delete / Action" (click)="onDeleteAction(row)">
                       <i class="bi bi-exclamation-circle"></i>
                     </button>
-                    </span>
-                    <span *ngSwitchDefault>{{ row[col] }}</span>
-                  </ng-container>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  </span>
 
-          <!-- Pagination Controls -->
-          <div class="pagination-controls">
-            <button (click)="previousPageEditor()"
-              [disabled]="currentPageEditor === 1">Previous</button>
-            <span> Page {{ currentPageEditor }} of {{ totalPagesEditor }} </span>
-            <button (click)="nextPageEditor()"
-              [disabled]="currentPageEditor >= totalPagesEditor">Next</button>
-          </div>
+                  <span *ngSwitchDefault>{{ row[col] }}</span>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="small text-muted">
+          Page <strong>{{ currentPageEditor }}</strong> of <strong>{{ totalPagesEditor }}</strong>
+        </span>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageEditor()"
+            [disabled]="currentPageEditor === 1">
+            <i class="bi bi-chevron-left me-1"></i> Previous
+          </button>
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageEditor()"
+            [disabled]="currentPageEditor >= totalPagesEditor">
+            Next <i class="bi bi-chevron-right ms-1"></i>
+          </button>
         </div>
       </div>
     </div>
 
     <ng-template #NoData>
-      <div class="themeClr">
-        <h1 class="fs-2 text-center vh-50 p-3 m-4 text-danger "> No Manuscript Found </h1>
+      <div class="empty-state-card text-center">
+        <div class="empty-icon mx-auto mb-3">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">No Manuscript Found</h2>
+        <p class="text-muted mb-0">There are currently no manuscripts to display.</p>
       </div>
     </ng-template>
-
   </div>
+</section>
 
-</div>
-<!-- 
+<!-- Assign Reviewer Modal -->
 <div class="modal fade" id="assignReviewerModal" tabindex="-1" aria-labelledby="assignReviewerModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="assignReviewerModalLabel">Assign Reviewer</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form (ngSubmit)="assignReviewer()">
-          <div class="mb-3">
-            <label class="form-label">Journal </label>
-            <input type="text" class="form-control" [(ngModel)]="JournalTitle" name="journalId" readonly />
-          </div>
-
-          <div class="mb-3">
-            <label for="reviewerDropdown" class="form-label">Select Reviewer:</label>
-            <select id="reviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId" name="reviewerId"
-              required>
-              <option value="" disabled>Select Reviewer</option>
-              <option *ngFor="let reviewer of reviewerList" [value]="reviewer.emailId">
-                {{ reviewer.candidateName }}
-              </option>
-            </select>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success" [disabled]="selectedReviewerId === ''">Assign
-              Reviewer</button>
-          </div>
-        </form>
-
-      </div>
-    </div>
-  </div>
-</div> -->
-
-
-<div class="modal fade" id="assignReviewerModal" tabindex="-1" aria-labelledby="assignReviewerModalLabel"
-  aria-hidden="true">
-
-  <div class="modal-dialog custom-modal-size">
-    <div class="modal-content rounded-3 shadow-lg">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title" id="assignReviewerModalLabel">Assign Reviewer</h5>
+  <div class="modal-dialog modal-dialog-centered custom-modal-size">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="assignReviewerModalLabel">
+          <i class="bi bi-person-plus-fill me-2"></i> Assign Reviewer
+        </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form (ngSubmit)="assignReviewer()" #reviewerForm="ngForm">
-
-          <div class="mb-3">
-            <label class="form-label fw-bold fs-4 ">{{JournalTitle}}</label>
-            <!-- <input type="text" class="form-control" [(ngModel)]="JournalTitle" name="journalTitle" readonly /> -->
+          <div class="mb-3 p-3 rounded meta-banner">
+            <div class="small text-uppercase text-muted fw-bold">Journal</div>
+            <div class="fw-bold text-brand fs-6 mt-1">{{ JournalTitle }}</div>
           </div>
 
-
           <div class="mb-3">
-            <label class="form-label">Reviewer Type:</label>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" id="internal" name="reviewerType" [(ngModel)]="reviewerType"
-                value="internal" required />
-              <label class="form-check-label" for="internal">Internal Reviewer</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" id="external" name="reviewerType" [(ngModel)]="reviewerType"
-                value="external" />
-              <label class="form-check-label" for="external">External Reviewer</label>
+            <label class="form-label fw-semibold d-block">Reviewer Type</label>
+            <div class="d-flex flex-wrap gap-3">
+              <label class="type-option" [class.active]="reviewerType === 'internal'" for="internal">
+                <input class="form-check-input me-2" type="radio" id="internal" name="reviewerType"
+                  [(ngModel)]="reviewerType" value="internal" required />
+                <i class="bi bi-building me-1"></i> Internal Reviewer
+              </label>
+              <label class="type-option" [class.active]="reviewerType === 'external'" for="external">
+                <input class="form-check-input me-2" type="radio" id="external" name="reviewerType"
+                  [(ngModel)]="reviewerType" value="external" />
+                <i class="bi bi-globe2 me-1"></i> External Reviewer
+              </label>
             </div>
           </div>
 
-
+          <!-- Internal Reviewer Multi-select -->
           <div class="mb-3" *ngIf="reviewerType === 'internal'">
-            <label class="form-label">Select Reviewers:</label>
-
-
+            <label class="form-label fw-semibold">Select Reviewers</label>
             <div class="dropdown w-100">
-              <button class="btn btn-outline-dark dropdown-toggle w-100 text-start" type="button"
+              <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false">
-                {{ selectedReviewerIds.length > 0 ? selectedReviewerIds.length + ' reviewer(s) selected' : 'Select
-                Reviewers' }}
+                {{ selectedReviewerIds.length > 0 ? selectedReviewerIds.length + ' reviewer(s) selected' : 'Select Reviewers' }}
               </button>
-
-
               <ul class="dropdown-menu w-100 p-2 shadow-sm border" style="max-height: 220px; overflow-y: auto;">
-                <li *ngFor="let reviewer of reviewerList">
+                <li *ngFor="let reviewer of reviewerList" class="px-2 py-1">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" [id]="reviewer.emailId" [value]="reviewer.emailId"
                       [checked]="selectedReviewerIds.includes(reviewer.emailId)"
                       (change)="toggleReviewerSelection(reviewer.emailId, $event)" />
-                    <label class="form-check-label" [for]="reviewer.emailId">
+                    <label class="form-check-label small" [for]="reviewer.emailId">
                       {{ reviewer.candidateName }}
                     </label>
                   </div>
@@ -188,72 +162,62 @@
               </ul>
             </div>
 
-
-            <div *ngIf="reviewerForm.submitted && selectedReviewerIds.length === 0" class="text-danger mt-2">
+            <div *ngIf="reviewerForm.submitted && selectedReviewerIds.length === 0" class="text-danger small mt-2">
               Please select at least one reviewer.
             </div>
 
-            <div class="mt-2" *ngIf="selectedReviewerIds.length > 0">
-              <label class="form-label fw-semibold">Selected Reviewer(s):</label>
-              <ul class="list-group list-group-flush small">
-                <li class="list-group-item px-0 py-1" *ngFor="let email of selectedReviewerIds">
-                  {{ getReviewerNameByEmail(email) }}
-                </li>
-              </ul>
+            <div class="mt-3" *ngIf="selectedReviewerIds.length > 0">
+              <label class="form-label fw-semibold small text-muted mb-1">Selected Reviewer(s)</label>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="reviewer-chip" *ngFor="let email of selectedReviewerIds">
+                  <i class="bi bi-person me-1"></i>{{ getReviewerNameByEmail(email) }}
+                </span>
+              </div>
             </div>
-
           </div>
 
-
-
+          <!-- External Reviewer Form -->
           <div *ngIf="reviewerType === 'external'">
-
             <div class="mb-3">
-              <label for="externalName" class="form-label">Reviewer Name</label>
-              <input type="text" class="form-control" [(ngModel)]="externalReviewer.name" name="externalName" required
-                #nameRef="ngModel" [ngClass]="{ 'is-invalid': nameRef.invalid && nameRef.touched }" />
-              <div *ngIf="nameRef.invalid && nameRef.touched" class="text-danger">
+              <label for="externalName" class="form-label fw-semibold">Reviewer Name</label>
+              <input id="externalName" type="text" class="form-control" [(ngModel)]="externalReviewer.name"
+                name="externalName" required #nameRef="ngModel"
+                [ngClass]="{ 'is-invalid': nameRef.invalid && nameRef.touched }" />
+              <div *ngIf="nameRef.invalid && nameRef.touched" class="text-danger small mt-1">
                 Reviewer name is required.
               </div>
             </div>
 
-
             <div class="mb-3">
-              <label for="externalEmail" class="form-label">Reviewer Email</label>
-              <input type="email" class="form-control" [(ngModel)]="externalReviewer.email" name="externalEmail"
-                required email #emailRef="ngModel" [ngClass]="{ 'is-invalid': emailRef.invalid && emailRef.touched }" />
-              <div *ngIf="emailRef.invalid && emailRef.touched" class="text-danger">
+              <label for="externalEmail" class="form-label fw-semibold">Reviewer Email</label>
+              <input id="externalEmail" type="email" class="form-control" [(ngModel)]="externalReviewer.email"
+                name="externalEmail" required email #emailRef="ngModel"
+                [ngClass]="{ 'is-invalid': emailRef.invalid && emailRef.touched }" />
+              <div *ngIf="emailRef.invalid && emailRef.touched" class="text-danger small mt-1">
                 Valid reviewer email is required.
               </div>
             </div>
 
-
             <div class="mb-3">
-              <label for="externalContact" class="form-label">Contact Number</label>
-              <input type="tel" class="form-control" [(ngModel)]="externalReviewer.contact" name="externalContact"
-                required pattern="^[0-9]{10}$" #contactRef="ngModel"
+              <label for="externalContact" class="form-label fw-semibold">Contact Number</label>
+              <input id="externalContact" type="tel" class="form-control" [(ngModel)]="externalReviewer.contact"
+                name="externalContact" required pattern="^[0-9]{10}$" #contactRef="ngModel"
                 [ngClass]="{ 'is-invalid': contactRef.invalid && contactRef.touched }" />
-              <div *ngIf="contactRef.invalid && contactRef.touched" class="text-danger">
+              <div *ngIf="contactRef.invalid && contactRef.touched" class="text-danger small mt-1">
                 Enter a valid 10-digit contact number.
               </div>
             </div>
           </div>
 
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success" [disabled]="!isReviewerFormValid()"
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-brand px-4" [disabled]="!isReviewerFormValid()"
               (click)="markAllFieldsTouched(reviewerForm)">
-              Assign Reviewer
+              <i class="bi bi-check2-circle me-1"></i> Assign Reviewer
             </button>
-
           </div>
         </form>
       </div>
-
     </div>
   </div>
 </div>
-
-
-

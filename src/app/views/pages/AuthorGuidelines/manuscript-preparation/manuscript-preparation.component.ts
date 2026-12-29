@@ -6,8 +6,8 @@ import { LpujournalbookService } from 'src/app/_services/lpujournalbook.service'
 
 @Component({
   selector: 'app-ManuScript-preparation',
-  templateUrl: './manuScript-preparation.component.html',
-  standalone: false,styleUrls: ['./manuScript-preparation.component.scss']
+  templateUrl: './manuscript-preparation.component.html',
+  standalone: false,styleUrls: ['./manuscript-preparation.component.scss']
 })
 export class ManuScriptPreparationComponent implements OnInit {
   BookId: any;

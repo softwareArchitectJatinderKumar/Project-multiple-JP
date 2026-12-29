@@ -1,0 +1,149 @@
+﻿.editorial-doc-page {
+  background-color: #FDFFF7;
+  min-height: calc(100vh - 200px);
+}
+
+.doc-hero {
+  background: #ffffff;
+  border: 1px solid #f0d8c0;
+  border-bottom: 2px solid #e77000;
+  color: #1f1f1f;
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  border-left: 6px solid #e77000;
+  box-shadow: 0 4px 16px rgba(231, 112, 0, 0.08);
+}
+
+.doc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  background: #fff6ed; border: 1px solid #f0d8c0; color: #e77000;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+}
+
+.doc-title {
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #e77000;
+  line-height: 1.3;
+}
+
+.doc-subtitle {
+  color: #3f3f3f;
+  font-size: 0.95rem;
+}
+
+.doc-card {
+  background: #ffffff;
+  border: 1px solid #ece3d8;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(231, 112, 0, 0.04);
+}
+
+.doc-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.5rem;
+  background-color: #fff6ed;
+  border-bottom: 1px solid #ece3d8;
+}
+
+.doc-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(231, 112, 0, 0.12);
+  color: #e77000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.doc-section-title {
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.doc-card-body {
+  padding: 1.5rem 1.75rem;
+  color: #3d3d3d;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.lead-copy {
+  color: #525252;
+  font-size: 0.95rem;
+}
+
+.workflow-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.workflow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background-color: #fff6ed;
+  border: 1px solid #f2e1cf;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: rgba(231, 112, 0, 0.45);
+    box-shadow: 0 3px 10px rgba(231, 112, 0, 0.05);
+  }
+
+  &.workflow-step-final {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+}
+
+.step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e77000;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+
+  &.step-badge-success {
+    background: #059669;
+  }
+}
+
+.step-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin-bottom: 0.25rem;
+}
+
+.step-desc {
+  font-size: 0.88rem;
+  color: #525252;
+  line-height: 1.6;
+}
+
+

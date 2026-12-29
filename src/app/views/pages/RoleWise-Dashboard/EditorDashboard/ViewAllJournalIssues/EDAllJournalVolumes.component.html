@@ -2,70 +2,94 @@
 <app-journalmenubar></app-journalmenubar>
 <app-EDEditorHeader></app-EDEditorHeader>
 
+<!-- Full-page Loader -->
 <div class="full-page-loader" *ngIf="isLoadingPage" aria-label="Loading">
   <div class="loader-spinner">
-      <span class="material-icons lg-48 spin-icon">autorenew</span>
+    <span class="material-icons spin-icon">autorenew</span>
+    <span class="loader-label">Loading issues...</span>
   </div>
 </div>
-<div class="vh-150 d-flex p-2 align-items-center justify-content-center" *ngIf="!isLoadingPage">
+
+<section class="rw-page py-4 px-3 px-lg-4" *ngIf="!isLoadingPage">
   <div class="container-fluid">
-    <div class="row">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body m-5">
-          <h1 class="text-center themeClr">All Issues Details</h1>
+    <!-- Page Header -->
+    <div class="page-header-card mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-journal-text"></i>
+          </div>
+          <div>
+            <h1 class="page-title mb-1">All Issues Details</h1>
+            <p class="page-subtitle mb-0">Browse published volume and issue entries and attached files</p>
+          </div>
         </div>
+        <span class="stat-pill" *ngIf="!isLoadingJournal && JournalIssuesData.length > 0">
+          <i class="bi bi-collection me-1"></i> Total Issues: <strong>{{ JournalIssuesData.length }}</strong>
+        </span>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- Journal data loading spinner -->
-<div *ngIf="isLoadingJournal" class="d-flex justify-content-center my-5">
-  <div class="spinner-border text-primary" role="status">
-    <span class="visually-hidden">Loading journal issues...</span>
-  </div>
-</div>
+    <!-- Inline Spinner -->
+    <div *ngIf="isLoadingJournal" class="empty-state-card text-center py-5">
+      <div class="spinner-border text-brand" role="status">
+        <span class="visually-hidden">Loading journal issues...</span>
+      </div>
+      <p class="text-muted small mt-3 mb-0 fw-semibold">Loading journal issues...</p>
+    </div>
 
-<div class="d-flex p-2 align-items-center justify-content-center" *ngIf="!isLoadingPage">
-  <div class="container-fluid" *ngIf="!isLoadingJournal">
-    <div class="row" *ngIf="JournalIssuesData.length > 0; else NoData">
-      <div class="col-md-12 stretch-card">
-        <div class="card">
-          <div class="card-body">
-            <div class="table-responsive tableHeight">
-              <table class="table table-bordered">
-                <thead>
-                  <tr>
-                    <th *ngFor="let col of displayedEditorColumns">{{ displayedEditorColumnHeaders[col] }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of paginatedJournalIssuesData">
-                    <td *ngFor="let col of displayedEditorColumns">
-                      <ng-container [ngSwitch]="col">
-                        <button *ngSwitchCase="'issueFileName'" class="btn btn-dark" (click)="onSelectFileEditorX(row[col])">
-                          <i class="bi bi-file-earmark-text"></i>
-                        </button>
-                        <span *ngSwitchDefault>{{ row[col] }}</span>
-                      </ng-container>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="pagination-controls">
-                <button (click)="previousPageEditor()" [disabled]="currentPageEditor === 1">Previous</button>
-                <span>Page {{ currentPageEditor }} of {{ totalPagesEditor }}</span>
-                <button (click)="nextPageEditor()" [disabled]="currentPageEditor === totalPagesEditor">Next</button>
-              </div>
-            </div>
+    <!-- Table Card -->
+    <div *ngIf="!isLoadingJournal">
+      <div class="content-card" *ngIf="JournalIssuesData.length > 0; else NoData">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle dashboard-table mb-0">
+            <thead>
+              <tr>
+                <th *ngFor="let col of displayedEditorColumns">{{ displayedEditorColumnHeaders[col] }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of paginatedJournalIssuesData">
+                <td *ngFor="let col of displayedEditorColumns">
+                  <ng-container [ngSwitch]="col">
+                    <button *ngSwitchCase="'issueFileName'" class="btn btn-sm btn-brand-dark" title="Open Issue File"
+                      (click)="onSelectFileEditorX(row[col])">
+                      <i class="bi bi-file-earmark-text"></i>
+                    </button>
+                    <span *ngSwitchDefault>{{ row[col] }}</span>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="small text-muted">
+            Page <strong>{{ currentPageEditor }}</strong> of <strong>{{ totalPagesEditor }}</strong>
+          </span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageEditor()"
+              [disabled]="currentPageEditor === 1">
+              <i class="bi bi-chevron-left me-1"></i> Previous
+            </button>
+            <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageEditor()"
+              [disabled]="currentPageEditor === totalPagesEditor">
+              Next <i class="bi bi-chevron-right ms-1"></i>
+            </button>
           </div>
         </div>
       </div>
+
+      <ng-template #NoData>
+        <div class="empty-state-card text-center">
+          <div class="empty-icon mx-auto mb-3">
+            <i class="bi bi-journal-x"></i>
+          </div>
+          <h2 class="h5 fw-bold text-dark mb-1">No Data Found</h2>
+          <p class="text-muted mb-0">No volume or issue records found.</p>
+        </div>
+      </ng-template>
     </div>
-    <ng-template #NoData>
-      <div class="themeClr tableHeight">
-        <h1 class="fs-2 text-center vh-50 p-3 m-4 text-danger">No data Found</h1>
-      </div>
-    </ng-template>
   </div>
-</div>
+</section>

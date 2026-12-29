@@ -1,74 +1,74 @@
 <app-topslider></app-topslider>
+
 <section class="eds-login-section">
-  <div class="eds-login-container">
-    <div class="eds-login-wrapper">
-      <!-- Left Side - Image -->
-      <div class="eds-login-image-col">
-        <div class="eds-login-image-wrapper">
-          <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="Login Background" class="eds-login-image">
-        </div>
-      </div>
-      
-      <!-- Right Side - Login Form -->
-      <div class="eds-login-form-col">
-        <div class="eds-login-form-wrapper ">
-          <div class="eds-login-header">
-            <h1 class="eds-login-title">Editor Login</h1>
-            <p class="eds-login-subtitle">Access your dashboard</p>
+  <div class="container">
+    <div class="eds-login-card mx-auto">
+      <div class="row g-0 align-items-stretch">
+        <!-- Left Side - Visual -->
+        <div class="col-lg-6 d-none d-lg-flex eds-login-visual">
+          <img src="https://www.lpu.in/lpu-assets/images/cif/login-left.png" alt="LPU Journal Editorial Login"
+            class="eds-login-image">
+          <div class="visual-overlay">
+            <div class="badge-chip mb-3">
+              <i class="bi bi-shield-check me-1"></i> Authorized Portal
+            </div>
+            <h2 class="h4 fw-bold text-white mb-2">LPU e-Journal Editorial Portal</h2>
+            <p class="small text-white-50 mb-0">
+              Manage editorial board members, oversee user approvals, and maintain academic publication standards.
+            </p>
           </div>
-          
-          <form [autocomplete]="false" class="eds-login-form" [formGroup]="formdata" (ngSubmit)="OnSubmit()">
-            <div class="eds-form-group">
-              <label for="UserId" class="eds-form-label">User ID</label>
-              <div class="eds-input-wrapper">
-                <input 
-                  type="text" 
-                  formControlName="Email" 
-                  placeholder="Enter User ID" 
-                  autocomplete="off"
-                  class="eds-form-control" 
-                  id="UserId"
-                  [class.is-invalid]="submitted && email?.errors">
-                <span class="eds-input-icon">
-                  <i class="material-icons">person</i>
-                </span>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="col-lg-6 d-flex align-items-center">
+          <div class="eds-login-form-wrapper w-100">
+            <div class="text-center text-lg-start mb-4">
+              <div class="login-icon mx-auto mx-lg-0 mb-3">
+                <i class="bi bi-person-lock"></i>
               </div>
-              <div *ngIf="submitted || email?.touched || email?.errors" class="eds-error-message">
-                <small *ngIf="email?.errors?.['required']">User ID is required.</small>
-              </div>
+              <h1 class="eds-login-title mb-1">Editor Login</h1>
+              <p class="eds-login-subtitle mb-0">Sign in to access your editorial dashboard</p>
             </div>
-            
-            <div class="eds-form-group">
-              <label for="secretKey" class="eds-form-label">Password</label>
-              <div class="eds-input-wrapper">
-                <input 
-                  type="password" 
-                  formControlName="password" 
-                  class="eds-form-control" 
-                  placeholder="Enter Password"
-                  autocomplete="off" 
-                  id="secretKey"
-                  [class.is-invalid]="submitted && passwordText?.errors">
-                <span class="eds-input-icon">
-                  <i class="material-icons">lock</i>
-                </span>
+
+            <form [autocomplete]="false" class="eds-login-form" [formGroup]="formdata" (ngSubmit)="OnSubmit()">
+              <div class="mb-3">
+                <label for="UserId" class="form-label fw-semibold">User ID</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                  <input type="text" formControlName="Email" placeholder="Enter User ID" autocomplete="off"
+                    class="form-control" id="UserId" [class.is-invalid]="submitted && email?.errors">
+                </div>
+                <div *ngIf="submitted || email?.touched || email?.errors" class="invalid-msg mt-1">
+                  <small *ngIf="email?.errors?.['required']">User ID is required.</small>
+                </div>
               </div>
-              <div *ngIf="submitted || passwordText?.touched || passwordText?.errors" class="eds-error-message">
-                <small *ngIf="passwordText?.errors?.['required']">Password is required.</small>
-                <small *ngIf="passwordText?.errors?.['minlength']">Password must be at least 6 characters long.</small>
+
+              <div class="mb-4">
+                <label for="secretKey" class="form-label fw-semibold">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                  <input type="password" formControlName="password" class="form-control" placeholder="Enter Password"
+                    autocomplete="off" id="secretKey" [class.is-invalid]="submitted && passwordText?.errors">
+                </div>
+                <div *ngIf="submitted || passwordText?.touched || passwordText?.errors" class="invalid-msg mt-1">
+                  <small *ngIf="passwordText?.errors?.['required']">Password is required.</small>
+                  <small *ngIf="passwordText?.errors?.['minlength']">Password must be at least 6 characters long.</small>
+                </div>
               </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-brand btn-lg" [disabled]="formdata.invalid">
+                  <span>Login</span>
+                  <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+              </div>
+            </form>
+
+            <div class="eds-login-footer text-center mt-4 pt-3 border-top">
+              <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i> Restricted access for authorized personnel only
+              </p>
             </div>
-            
-            <div class="eds-form-actions">
-              <button type="submit" class="eds-btn-primary" [disabled]="formdata.invalid">
-                <span>Login</span>
-                <i class="material-icons">arrow_forward</i>
-              </button>
-            </div>
-          </form>
-          
-          <div class="eds-login-footer">
-            <p class="eds-footer-text">Restricted access for authorized personnel only</p>
           </div>
         </div>
       </div>

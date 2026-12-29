@@ -1,66 +1,67 @@
 <app-topslider></app-topslider>
 <app-TopMenuBar></app-TopMenuBar>
 
-<div class="vh-150 d-flex p-2 align-items-center justify-content-center">
-  <div class="container-fluid ">
-    <div class="row">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body">
-          <h1 class="text-center themeClr"> Update Journal Image </h1>
+<div class="dashboard-page py-4 px-3 px-lg-4">
+  <div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header-card mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-7 d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-image"></i>
+          </div>
+          <div>
+            <h1 class="page-title mb-1">Update Journal Image</h1>
+            <p class="page-subtitle mb-0">Preview and replace cover images for published journals</p>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="search-box ms-md-auto">
+            <i class="bi bi-search search-icon"></i>
+            <input [(ngModel)]="searchQueryx" (keyup)="searchx()" id="searchx" type="text"
+              class="form-control" placeholder="Search journal title..." aria-label="Search"
+              aria-describedby="basic-addon1" />
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</div>
-<div class="blockHeight">
-  <div class="row d-flex align-items-center justify-content-start m-3">
-    <div class="col-2 ms-4"> <label class="fw-bolder fs-6 "> Search Journal </label></div>
-    <div class="col-4 ms-2">
-      <div class="mb-3">
-        <input [(ngModel)]="searchQueryx" (keyup)="searchx()" id="searchx" type="text" style=" width: 16rem;"
-          class="form-control" placeholder=" Search Text goes here... " aria-label="Search" aria-describedby="basic-addon1" />
-      </div>
-    </div>
-  </div>
-  <div class="d-flex p-2 align-items-center justify-content-center tableHeight">
-    <div class="row accordionColor" *ngIf="this.TempAllJournalsDetails.length > 0; else noRecords">
-      <div class="container-fluid">
-        <table id="JournalslDataTableY" class="table table-bordered">
+
+    <!-- Table Card -->
+    <div class="content-card" *ngIf="this.TempAllJournalsDetails.length > 0; else noRecords">
+      <div class="table-responsive">
+        <table id="JournalslDataTableY" class="table table-hover align-middle dashboard-table mb-0">
           <thead>
             <tr>
-              <th class="form-label text-danger">Sr.No</th>
-              <th class="form-label text-danger">Journal Title</th>
-              <th class="form-label text-danger">Sub Title</th>
-              <!-- <th class="form-label text-danger">Published Date</th> -->
-
-              <th class="form-label text-danger">Image</th>
+              <th class="text-center" style="width: 70px;">Sr. No</th>
+              <th>Journal Title</th>
+              <th>Sub Title</th>
+              <th class="text-center" style="width: 150px;">Image Actions</th>
             </tr>
           </thead>
-
           <tbody>
             <ng-container *ngFor="let JournalsDataRow of paginatedJournals; let i = index">
               <tr>
-                <td class="form-label text-center">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-                <td class="form-label">{{ JournalsDataRow.journalTitle }}</td>
-                <td class="form-label">
+                <td class="text-center text-muted fw-semibold">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                <td class="fw-semibold text-dark">{{ JournalsDataRow.journalTitle }}</td>
+                <td class="text-muted small">
                   {{
-                  JournalsDataRow.subTitle.split(' ').length > 8
-                  ? JournalsDataRow.subTitle.split(' ').slice(0, 8).join(' ') + '...'
-                  : JournalsDataRow.subTitle
+                    JournalsDataRow.subTitle.split(' ').length > 8
+                    ? JournalsDataRow.subTitle.split(' ').slice(0, 8).join(' ') + '...'
+                    : JournalsDataRow.subTitle
                   }}
                 </td>
-                <!-- <td class="form-label text-center">{{ JournalsDataRow.publishDate | date: 'dd/MM/yyyy' }}
-                            </td> -->
                 <td class="text-center">
-                  <ng-container *ngIf="JournalsDataRow.imageUrl">
-                    <button class="btn btn-primary" (click)="onTakeAction(JournalsDataRow)" data-bs-toggle="modal"
+                  <div class="d-flex justify-content-center gap-2" *ngIf="JournalsDataRow.imageUrl">
+                    <button class="btn btn-sm btn-brand" title="Upload New Image"
+                      (click)="onTakeAction(JournalsDataRow)" data-bs-toggle="modal"
                       data-bs-target="#UpdateJournalImageModal">
                       <i class="bi bi-upload"></i>
                     </button>
-                    <button class="btn btn-dark" (click)="onSelectFile(JournalsDataRow)">
+                    <button class="btn btn-sm btn-icon-dark" title="View Current Image"
+                      (click)="onSelectFile(JournalsDataRow)">
                       <i class="bi bi-file-earmark-text"></i>
                     </button>
-                  </ng-container>
+                  </div>
                 </td>
               </tr>
             </ng-container>
@@ -68,68 +69,68 @@
         </table>
       </div>
 
-      <div class="d-flex justify-content-start m-3">
-        <button class="btn btn-danger btn-sm" (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
-        <span class="m-3">Page {{ currentPage }} of {{ totalPages }}</span>
-        <button class="btn btn-danger btn-sm" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+      <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="small text-muted">
+          Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+        </span>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPage()" [disabled]="currentPage === 1">
+            <i class="bi bi-chevron-left me-1"></i> Previous
+          </button>
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPage()" [disabled]="currentPage === totalPages">
+            Next <i class="bi bi-chevron-right ms-1"></i>
+          </button>
+        </div>
       </div>
-
     </div>
 
     <ng-template #noRecords>
-      <p class="fs-2 text-danger text-center">No Data Available.</p>
+      <div class="empty-state-card text-center">
+        <div class="empty-icon mx-auto mb-3">
+          <i class="bi bi-images"></i>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">No Data Available</h2>
+        <p class="text-muted mb-0">No journals match your search criteria.</p>
+      </div>
     </ng-template>
   </div>
 </div>
 
-
-
-
-<div class="modal fade" id="UpdateJournalImageModal" tabindex="-1" aria-labelledby="UpdateJournalImageModalLabel"  aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content custom-modal">
-      <div class="modal-header">
-        <h5 class="modal-title" id="UpdateJournalImageModalLabel">Update Image</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<!-- Update Journal Image Modal -->
+<div class="modal fade" id="UpdateJournalImageModal" tabindex="-1" aria-labelledby="UpdateJournalImageModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-dark">
+        <h5 class="modal-title" id="UpdateJournalImageModalLabel">
+          <i class="bi bi-image me-2"></i> Update Journal Cover Image
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form id="UpdateImage">
-            <div class="card-body">
-  
-              <div class="row mb-4">
-                <div class="col-sm">
-                  <label  class="col-sm-  col-form-label">Journal  </label>
-                  <!-- <label for="JournalId" class="form-label fw-bolder">{{this.selectedJournalId}}</label> -->
-                  <label for="JournalTitle" class="form-label fw-bolder">{{this.selectedJournalTitle}}</label>
-                </div>
-                <div class="col-sm">
-                  <label  class="col-sm-  col-form-label">Journal Image:</label>
-                  <div class="col-sm- ">
-                    <input class="form-control" [(ngModel)]="fileNamesX" type="file" id="File" name="file"
-                      (change)="onFileXSelected($event, this.selectedJournalId)" accept=".png, .jpg, .jpeg" />
-                    <div *ngIf="isForm1Submitted && form1.file.errors?.required" class="invalid-feedback">
-                      Required
-                    </div>
-                  </div>
-                </div>
-                <div class="col-sm text-center">
-                  <label class="col-sm-  col-form-label">
-                    Action Button </label>
-                  <div class="col-sm- "><button type="submit" [disabled]="!fileChosen[this.selectedJournalId]"
-                      class="btn btn-danger btn-sm " (click)="UpdateFileDocument(this.selectedJournalId);">Replace </button>
-                  </div>
-                  <!-- <button type="submit" style="margin-top: 27px;" [disabled]="isInputDisabled" class="btn btn-dark me-2"
-                  (click)="UpdateImageData();">Submit</button> -->
-  
-                </div>
-              </div>
-              <div class="row mb-4">
-  
-              </div>
-  
+          <div class="mb-3 p-3 rounded bg-light border">
+            <div class="small text-uppercase text-muted fw-bold">Selected Journal</div>
+            <div class="fw-bold text-dark mt-1">{{ this.selectedJournalTitle }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="File" class="form-label fw-semibold">Choose New Cover Image (.png, .jpg, .jpeg)</label>
+            <input class="form-control" [(ngModel)]="fileNamesX" type="file" id="File" name="file"
+              (change)="onFileXSelected($event, this.selectedJournalId)" accept=".png, .jpg, .jpeg" />
+            <div *ngIf="isForm1Submitted && form1.file.errors?.required" class="invalid-feedback d-block">
+              Required
             </div>
-          </form>
-        
+          </div>
+
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" [disabled]="!fileChosen[this.selectedJournalId]"
+              class="btn btn-brand px-4" (click)="UpdateFileDocument(this.selectedJournalId);">
+              <i class="bi bi-arrow-repeat me-1"></i> Replace Image
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

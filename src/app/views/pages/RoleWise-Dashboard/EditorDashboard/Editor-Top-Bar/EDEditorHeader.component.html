@@ -254,29 +254,35 @@
 </div>
 
 
-<div class="container-fluid  mt-4 " *ngIf="this.candidateName?.length>0 ; ">
-  <div class="card">
-    <div class="card-body">
-      <div class="row d-flex justify-content-center">
-        <div class="col-2">
-          <label class=" form-label fw-bolder">User Name
-          </label>
+<div class="container-fluid px-3 px-lg-4 mt-3" *ngIf="this.candidateName?.length > 0;">
+  <div class="ed-status-banner">
+    <div class="row align-items-center g-2">
+      <div class="col-md-4 d-flex align-items-center gap-2 justify-content-center justify-content-md-start">
+        <div class="banner-avatar">
+          <i class="bi bi-person-fill"></i>
         </div>
-        <div class="col-2">
-          <label class=" form-label fw-bolder">{{this.candidateName}}
-          </label>
-        </div>
-        <div class="col-4 text-center">
-          <label class="text-success  fs-3 fw-bolder "> Lpu e-Journal Dashboard </label>
-        </div>
-        <div class="col-2 text-end">
-          <label class=" form-label fw-bolder">Department Name</label>
-        </div>
-        <div class="col-2">
-          <label class="form-label text-dark fw-bolder text-end"> {{this.departmentName}} </label>
+        <div class="text-start">
+          <div class="banner-label">User Name</div>
+          <div class="banner-value">{{ this.candidateName }}</div>
         </div>
       </div>
 
+      <div class="col-md-4 text-center">
+        <div class="banner-title">
+          <i class="bi bi-mortarboard-fill me-2"></i>
+          <span>LPU e-Journal Dashboard</span>
+        </div>
+      </div>
+
+      <div class="col-md-4 d-flex align-items-center gap-2 justify-content-center justify-content-md-end">
+        <div class="text-center text-md-end">
+          <div class="banner-label">Department Name</div>
+          <div class="banner-value">{{ this.departmentName }}</div>
+        </div>
+        <div class="banner-avatar banner-avatar-subtle d-none d-md-flex">
+          <i class="bi bi-building"></i>
+        </div>
+      </div>
     </div>
   </div>
 </div>

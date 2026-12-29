@@ -1,82 +1,103 @@
 <app-topslider></app-topslider>
 <app-TopMenuBar></app-TopMenuBar>
 
-<div class="vh-150 d-flex p-2 align-items-center justify-content-center">
-  <div class="card-body m-1 ">
-    <h1 class="text-center themeClr"> All Journals </h1>
-  </div>
-</div>
-<div class="row d-flex align-items-center justify-content-start m-3">
-  <div class="col-2 ms-4"> <label class="fw-bolder fs-6 "> Search Journal </label></div>
-  <div class="col-4 ms-2">
-    <div class="mb-3">
-      <input [(ngModel)]="searchQueryx" (keyup)="searchx()" id="searchx" type="text" style=" width: 16rem;"
-        class="form-control" placeholder=" Search Text goes here... " aria-label="Search"
-        aria-describedby="basic-addon1" />
+<div class="dashboard-page py-4 px-3 px-lg-4">
+  <div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header-card mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-7 d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-journals"></i>
+          </div>
+          <div>
+            <h1 class="page-title mb-1">All Journals</h1>
+            <p class="page-subtitle mb-0">Browse published journals, volumes, editors in chief, and cover images</p>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="search-box ms-md-auto">
+            <i class="bi bi-search search-icon"></i>
+            <input [(ngModel)]="searchQueryx" (keyup)="searchx()" id="searchx" type="text"
+              class="form-control" placeholder="Search journal title or editor..." aria-label="Search"
+              aria-describedby="basic-addon1" />
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
-<div class="d-flex p-2 align-items-center justify-content-center tableHeight">
-  <div class="row accordionColor w-100" *ngIf="paginatedJournals.length > 0; else noRecords">
-    <div class="container-fluid">
-      <table id="JournalslDataTableY" class="table table-bordered">
-        <thead>
-          <tr>
-            <th class="form-label text-danger">Sr.No</th>
-            <th class="form-label text-danger">Journal Title</th>
-            <th class="form-label text-danger">Sub Title</th>
-            <th class="form-label text-danger">Volume</th>
-            <th class="form-label text-danger">Published Date</th>
-            <th class="form-label text-danger">Editor In Chief</th>
-            <th class="form-label text-danger">Image</th>
-          </tr>
-        </thead>
 
-        <tbody>
-          <ng-container *ngFor="let JournalsDataRow of paginatedJournals; let i = index">
+    <!-- Table Card -->
+    <div class="content-card" *ngIf="paginatedJournals.length > 0; else noRecords">
+      <div class="table-responsive">
+        <table id="JournalslDataTableY" class="table table-hover align-middle dashboard-table mb-0">
+          <thead>
             <tr>
-              <td class="form-label text-center">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-              <td class="form-label">{{ JournalsDataRow.journalTitle }}</td>
-              <td class="form-label">
-                {{
-                JournalsDataRow.subTitle.split(' ').length > 5
-                ? JournalsDataRow.subTitle.split(' ').slice(0, 5).join(' ') + '...'
-                : JournalsDataRow.subTitle
-                }}
-              </td>
-              <td class="form-label text-center">{{ JournalsDataRow.volume }}</td>
-              <td class="form-label text-center">{{ JournalsDataRow.publishDate | date: 'dd/MM/yyyy' }}</td>
-              <td class="form-label">{{ JournalsDataRow.editorName }}</td>
-              <td class="text-center">
-                <ng-container *ngIf="JournalsDataRow.imageUrl; else NoSheetDoc">
-                  <a class="btn btn-info" [href]="serverUrl + JournalsDataRow.imageUrl" target="_blank">
-                    <i class="bi bi-file-earmark-text"></i>
-                  </a>
-                </ng-container>
-                <ng-template #NoSheetDoc>
-                  <span class="text-danger">No Uploaded Yet</span>
-                </ng-template>
-              </td>
+              <th class="text-center" style="width: 70px;">Sr. No</th>
+              <th>Journal Title</th>
+              <th>Sub Title</th>
+              <th class="text-center">Volume</th>
+              <th class="text-center">Published Date</th>
+              <th>Editor In Chief</th>
+              <th class="text-center" style="width: 130px;">Image</th>
             </tr>
-          </ng-container>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let JournalsDataRow of paginatedJournals; let i = index">
+              <tr>
+                <td class="text-center text-muted fw-semibold">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                <td class="fw-semibold text-dark">{{ JournalsDataRow.journalTitle }}</td>
+                <td class="text-muted small">
+                  {{
+                    JournalsDataRow.subTitle.split(' ').length > 5
+                    ? JournalsDataRow.subTitle.split(' ').slice(0, 5).join(' ') + '...'
+                    : JournalsDataRow.subTitle
+                  }}
+                </td>
+                <td class="text-center">
+                  <span class="badge-soft badge-soft-info">{{ JournalsDataRow.volume }}</span>
+                </td>
+                <td class="text-center text-muted small">{{ JournalsDataRow.publishDate | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ JournalsDataRow.editorName }}</td>
+                <td class="text-center">
+                  <ng-container *ngIf="JournalsDataRow.imageUrl; else NoSheetDoc">
+                    <a class="btn btn-sm btn-icon-dark" [href]="serverUrl + JournalsDataRow.imageUrl" target="_blank"
+                      title="View Cover Image">
+                      <i class="bi bi-file-earmark-text"></i>
+                    </a>
+                  </ng-container>
+                  <ng-template #NoSheetDoc>
+                    <span class="badge-soft badge-soft-danger">Not Uploaded</span>
+                  </ng-template>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="totalPages > 0">
+        <span class="small text-muted">
+          Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+        </span>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="prevPage()" [disabled]="currentPage === 1">
+            <i class="bi bi-chevron-left me-1"></i> Previous
+          </button>
+          <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPage()" [disabled]="currentPage === totalPages">
+            Next <i class="bi bi-chevron-right ms-1"></i>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- <div class="d-flex justify-content-start m-3">
-      <button class="btn btn-danger btn-sm" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
-      <span class="m-3">Page {{ currentPage }} of {{ totalPages }}</span>
-      <button class="btn btn-danger btn-sm" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
-    </div> -->
-    <div class="d-flex justify-content-start m-3" *ngIf="totalPages > 0">
-      <button class="btn btn-danger btn-sm" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
-      <span class="m-3">Page {{ currentPage }} of {{ totalPages }}</span>
-      <button class="btn btn-danger btn-sm" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
-    </div>
-    
+    <ng-template #noRecords>
+      <div class="empty-state-card text-center">
+        <div class="empty-icon mx-auto mb-3">
+          <i class="bi bi-journal-x"></i>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">No Data Available</h2>
+        <p class="text-muted mb-0">No journals match your search criteria.</p>
+      </div>
+    </ng-template>
   </div>
-
-  <ng-template #noRecords>
-    <p class="fs-2 text-danger text-center">No Data Available.</p>
-  </ng-template>
 </div>

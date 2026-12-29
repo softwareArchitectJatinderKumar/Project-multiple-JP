@@ -1,237 +1,195 @@
 <app-topslider></app-topslider>
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
-<div class="row" id="ActionPage" *ngIf="isLoginFailed===false; else loginFailed">
-  <div class="row d-flex justify-content-center mt-2">
-    <!-- <div class="col-md-10 text-center">
-      <label class=" mt-4 text-dark fs-4"> Journal Title <span class=" ms-3 text-danger ">
-          {{this.JournalTitle}}</span></label>
-    </div> -->
-    <div class="main-heading text-center mt-5">
-      <h1>
-        {{this.JournalTitle}}
-      </h1>
+
+<section class="rw-page py-4 px-3 px-lg-4" id="ActionPage" *ngIf="isLoginFailed === false; else loginFailed">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="page-header-card mb-4 text-center">
+      <div class="eyebrow-pill mb-2">
+        <i class="bi bi-journal-bookmark me-1"></i> Author Dashboard
+      </div>
+      <h1 class="page-title mb-1">{{ this.JournalTitle }}</h1>
+      <p class="page-subtitle mb-0">Submit your manuscript documents for editorial review</p>
     </div>
-  </div>
 
-  <div class="row mt-2 mb-4 d-flex justify-content-center p-5">
-    <div class="card">
-      <div class="card-body">
-        <div class="row d-flex justify-content-around">
-          <label class="col-3">User Name
-          </label>
-          <label class="col-3 text-dark  ">{{this.candidateName}} </label>
+    <!-- User Profile & Journal Meta -->
+    <div class="meta-card mb-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+          <div class="meta-label">User Name</div>
+          <div class="meta-value">{{ this.candidateName || 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Email Id</div>
+          <div class="meta-value text-break">{{ this.userId?.length > 0 ? this.userId : 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Editor in Chief</div>
+          <div class="meta-value">{{ bookData?.editorName || 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Journal ID</div>
+          <div class="meta-value text-brand">{{ this.NewIdForJournal || 'NA' }}</div>
+        </div>
+      </div>
+      <div class="d-none">
+        <span>{{ bookData?.volume == null ? 'NA' : bookData.volume }}</span>
+        <span>{{ bookData?.publishDate == null ? 'NA' : bookData.publishDate }}</span>
+      </div>
+    </div>
 
-          <label class="col-3 ">Email Id</label>
-          <label class="col-3 text-dark " style="text-align: right;font-weight: 700;">
-            {{this.userId?.length>0 ? this.userId: 'NA' }}
-          </label>
+    <!-- Upload Form Card -->
+    <div class="content-card mb-4">
+      <div class="card-section-header">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-file-earmark-plus me-2 text-brand"></i>Submit Manuscript Form</h2>
+      </div>
+      <div class="p-4">
+        <form [formGroup]="scriptUploadForm" (ngSubmit)="onSubmit()">
+          <div class="d-none">
+            <span>{{ JournalTitle }}</span>
+            <span>{{ JournalSubTitle }}</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="ManuScriptType" class="form-label fw-semibold">Manuscript Type</label>
+              <select id="ManuScriptType" class="form-select" formControlName="ManuScriptType">
+                <option value="Select" selected>Select Manuscript Type</option>
+                <option [value]="dropDown.ManuScriptType" *ngFor="let dropDown of ManuScriptTypes">
+                  {{ dropDown.ManuScriptType }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="SubmissionType" class="form-label fw-semibold">Submission Type</label>
+              <select id="SubmissionType" class="form-select" formControlName="SubmissionType"
+                (change)="onSubmissionTypeChange($event)">
+                <option value="Select">Select Submission Type</option>
+                <option [value]="dropDown.SubmissionType" *ngFor="let dropDown of SubmissionTypes">
+                  {{ dropDown.SubmissionType }}
+                </option>
+              </select>
+            </div>
+
+            <div *ngIf="submissionType === 'Manuscript'" class="col-md-4">
+              <label for="SubItemType" class="form-label fw-semibold">Sub Item Type</label>
+              <select id="SubItemType" class="form-select" formControlName="SubItemType">
+                <option value="Select">Select Sub Item Type</option>
+                <option [value]="dropDown.SubItemType" *ngFor="let dropDown of SubItemType">
+                  {{ dropDown.SubItemType }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="File" class="form-label fw-semibold">Upload File</label>
+              <input type="file" id="File" name="File" formControlName="file" class="form-control"
+                (change)="onFileSelected($event)" accept="*.*" />
+              <div class="callout-hint mt-2">
+                <i class="bi bi-info-circle-fill me-1 text-brand"></i>
+                If file size &gt; 20 MB, kindly send additional file to Editor In Chief.
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-brand px-4" [disabled]="scriptUploadForm.invalid">
+              <i class="bi bi-paperclip me-1"></i> Attach More Document
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Cart Items Card -->
+    <div class="content-card" *ngIf="cartItems.length > 0">
+      <div class="card-section-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-collection me-2 text-brand"></i> Manuscript Details for Submission
+        </h2>
+        <span class="stat-pill">{{ cartItems.length }} document(s) attached</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle dashboard-table mb-0">
+          <thead>
+            <tr>
+              <th>Script Type</th>
+              <th>Submission Type</th>
+              <th>SubItem</th>
+              <th>File Added</th>
+              <th class="text-center" style="width: 120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of cartItems; let i = index">
+              <td class="fw-semibold">{{ item.ManuScriptType }}</td>
+              <td>{{ item.SubmissionType }}</td>
+              <td>{{ (item.SubItemType == 'Select' || item.SubItemType == '') ? 'NA' : item.SubItemType }}</td>
+              <td class="small text-muted">{{ getFileName(item.file) }}</td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-soft-danger" (click)="removeFromCart(i)">
+                  <i class="bi bi-trash me-1"></i> Remove
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="submission-actions p-4 text-center">
+        <p class="small text-muted mb-3">
+          <i class="bi bi-lightbulb me-1 text-brand"></i>
+          <strong>Note:</strong> Kindly click on <strong>Generate ZIP</strong> to enable the <strong>Submit Manuscript</strong> button.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+          <button type="button" class="btn btn-outline-brand px-4" (click)="generateZip()">
+            <i class="bi bi-file-earmark-zip me-1"></i> Generate ZIP
+          </button>
+          <button type="button" class="btn btn-brand px-4" (click)="uploadFile()" [disabled]="!this.generatedFile">
+            <i class="bi bi-send-check me-1"></i> Submit Manuscript
+          </button>
         </div>
       </div>
     </div>
   </div>
-  <!-- Author Dashboard Author/ Submit Manuscript Dashboard -->
-    <div class="row d-flex p-3 align-items-center justify-content-center ">
-      <div class="col-md-12 grid-margin stretch-card">
+</section>
 
-        <div class="text-center">
-          <h2 class="text-center text-danger mb-2"> Author Dashboard </h2>
-        </div>
-        <div class="container  ">
-          <div class="row  mb-3">
-            <h4 class="mb-4 mt-4 text-start">Submit Manuscript Form</h4>
-          </div>
-          <div class="row  mb-2 d-none">
-            <div class="col-md-2 ">
-              <label class="form-label">Volume:</label>
-            </div>
-            <div class="col-md-4 text-start ">
-              <span class="text-dark">{{ bookData?.volume == null ? 'NA' : bookData.volume }}</span>
-            </div>
-            <div class="col-md-2">
-              <label class=" form-label">Year:</label>
-            </div>
-            <div class="col-md-4">
-              <span class="text-dark">{{ bookData?.publishDate == null ? 'NA' : bookData.publishDate }}</span>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <div class="col-md-2">
-              <label class="form-label">Editor in Chief:</label>
-            </div>
-            <div class="col-md-4 text-start">
-              <span class="text-dark">{{ bookData?.editorName }}</span>
-            </div>
-          </div>
-          <div class="row mb-4">
-            <div class="col-md-2">
-              <label for="journalId">Journal ID:</label>
-            </div>
-            <div class="col-md-4">
-              <span class="text-dark">{{ this.NewIdForJournal }}</span>
-            </div>
-          </div>
-
-          <form [formGroup]="scriptUploadForm" (ngSubmit)="onSubmit()">
-            <div class="row mb-4 d-none">
-              <div class="col-md-2">
-                <label for="journalTitle">Journal Title:</label>
-              </div>
-              <div class="col-md-4 text-start">
-                <span class="text-dark ">{{ JournalTitle }}</span>
-              </div>
-              <div class="col-md-2">
-                <label for="JournalSubTitle">Journal SubTitle:</label>
-              </div>
-              <div class="col-md-4">
-                <span class="text-dark ">{{ JournalSubTitle }}</span>
-              </div>
-            </div>
-
-            <div class="row mb-4">
-              <div class="col-md-2">
-                <label for="ManuScriptType">Manuscript Type:</label>
-              </div>
-              <div class="col-md-4">
-                <select class="form-select" formControlName="ManuScriptType" style="width: auto;">
-                  <option value="Select" selected>Select Manuscript Type</option>
-                  <option [value]="dropDown.ManuScriptType" *ngFor="let dropDown of ManuScriptTypes">
-                    {{ dropDown.ManuScriptType }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            <div class="row mb-4">
-              <div class="col-md-2 ">
-                <label for="SubmissionType" class="form-label">Submission Type:</label>
-              </div>
-              <div class="col-md-4">
-                <select class="form-select" formControlName="SubmissionType" style="width: auto;"
-                  (change)="onSubmissionTypeChange($event)">
-                  <option value="Select">Select Submission Type</option>
-                  <option [value]="dropDown.SubmissionType" *ngFor="let dropDown of SubmissionTypes">
-                    {{ dropDown.SubmissionType }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            <div *ngIf="submissionType === 'Manuscript'" class="row mb-3">
-              <div class="col-md-2 ">
-                <label for="SubItemType" class="form-label">Sub Item Type:</label>
-              </div>
-              <div class="col-md-4">
-                <select class="form-select" formControlName="SubItemType" style="width: auto;">
-                  <option value="Select">Select Sub Item Type</option>
-                  <option [value]="dropDown.SubItemType" *ngFor="let dropDown of SubItemType">
-                    {{ dropDown.SubItemType }}
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <div class="row ">
-              <div class="col-md-2">
-                <label for="file" class="form-label">Upload File:</label>
-              </div>
-              <div class="col-md-4">
-                <input type="file" id="File" name="File" formControlName="file" class="form-control"
-                  style="width: auto;" (change)="onFileSelected($event)" accept="*.*" />
-              </div>
-              <div class="col-md-6 text-center text-danger"> If file size > 20 MB kindly send additional file
-                to Editor In Chief</div>
-            </div>
-
-            <div class="row">
-              <div class="col-md-12 text-center">
-                <button type="submit" class="btn btn-primary" [disabled]="scriptUploadForm.invalid">Attach
-                  More Document</button>
-              </div>
-            </div>
-
-          </form>
-        </div>
-        <div class="container  ">
-          <!-- Cart Items Dashboard -->
-          <div class="mt-5" *ngIf="cartItems.length > 0">
-            <h5>Manuscript Details for Submission</h5>
-            <table class="table table-bordered table-hover">
-              <thead>
-                <tr>
-                  <th>Script Type</th>
-                  <th>Submission Type</th>
-                  <th>SubItem </th>
-                  <th>File Added </th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let item of cartItems; let i = index">
-                  <td>{{ item.ManuScriptType }}</td>
-                  <td>{{ item.SubmissionType }}</td>
-                  <td>{{ (item.SubItemType=='Select' || item.SubItemType=='') ? 'NA':item.SubItemType }}</td>
-                  <td>{{ getFileName(item.file) }}</td>
-                  <td>
-                    <button class="btn btn-danger" (click)="removeFromCart(i)">Remove</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="5" class="text-center">
-                    <button (click)="generateZip()">Generate ZIP</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="5" class="text-center">
-                    <label for="noteMsg" class="form-label">Note: Kindly click on generate Zip Button to enable
-                      the Submit
-                      Manuscript Button </label>
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="5"> <button class="btn btn-dark" (click)="uploadFile()"
-                      [disabled]="!this.generatedFile">Submit Manuscript </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-</div>
 <ng-template #loginFailed>
-  <div class="vh-100 text-center " *ngIf="isLoginFailed">
-    <h3 class="text-center fs-2 m-5 text-warn pt-5 "> Login Failed . </h3>
-    <div class="row mt-4 mb-4">
-      <div class="col-sm-12 text-center">
-        <div class="mb-3 p-4">
-          <Label class="form-label fs-4 text-warn ">Forbidden Access!.</Label>
+  <section class="rw-page py-5 px-3" *ngIf="isLoginFailed">
+    <div class="container" style="max-width: 560px;">
+      <div class="error-card text-center">
+        <div class="error-icon mx-auto mb-3">
+          <i class="bi bi-shield-exclamation"></i>
         </div>
+        <h3 class="h4 fw-bold text-danger mb-2">Login Failed</h3>
+        <p class="text-muted mb-0">Forbidden Access! Please sign in again to continue.</p>
       </div>
     </div>
-  </div>
+  </section>
 </ng-template>
 
+<!-- Assign Reviewer Modal -->
 <div class="modal fade" id="assignReviewerModal" tabindex="-1" aria-labelledby="assignReviewerModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="assignReviewerModalLabel">Assign Reviewer</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="assignReviewerModalLabel">
+          <i class="bi bi-person-plus-fill me-2"></i> Assign Reviewer
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form (ngSubmit)="assignReviewer()">
-          <!-- <div class="mb-3 " [hidden]="true">
-            <label class="form-label d-none">Journal ID:</label>
-            <input type="text" class="form-control d-none" [(ngModel)]="selectedJournalId" name="journalId" readonly />
-          </div> -->
           <div class="mb-3">
-            <label class="form-label">Journal </label>
-            <input type="text" class="form-control" [(ngModel)]="JournalTitle" name="journalId" readonly />
+            <label class="form-label fw-semibold">Journal</label>
+            <input type="text" class="form-control bg-light" [(ngModel)]="JournalTitle" name="journalId" readonly />
           </div>
-
           <div class="mb-3">
-            <label for="reviewerDropdown" class="form-label">Select Reviewer:</label>
+            <label for="reviewerDropdown" class="form-label fw-semibold">Select Reviewer</label>
             <select id="reviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId" name="reviewerId"
               required>
               <option value="" disabled>Select Reviewer</option>
@@ -240,106 +198,89 @@
               </option>
             </select>
           </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success" [disabled]="selectedReviewerId === ''">Assign
-              Reviewer</button>
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-brand px-4" [disabled]="selectedReviewerId === ''">
+              <i class="bi bi-check2-circle me-1"></i> Assign Reviewer
+            </button>
           </div>
         </form>
-
       </div>
     </div>
   </div>
 </div>
 
-
-
-
-
-
 <!-- Reviewers Modal -->
 <div class="modal fade" id="ReviewerModal" tabindex="-1" aria-labelledby="ReviewerModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-centered">
-    <div class="modal-content custom-modal">
-      <div class="modal-header">
-        <h5 class="modal-title" id="ReviewerModalLabel">Reviewer Form</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="ReviewerModalLabel">
+          <i class="bi bi-clipboard2-check me-2"></i> Reviewer Form
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form (ngSubmit)="submitReviewerForm()">
-          <!-- Reviewer Recommendation Term Dropdown -->
-          <div class="row">
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Reviewer Recommendation Term:</label>
-            </div>
-            <div class="col-md-3 mb-3">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Reviewer Recommendation Term</label>
               <select class="form-select" [(ngModel)]="reviewForm.recommendation" name="recommendation" required>
                 <option value="Minor Revisions">Minor Revisions</option>
                 <option value="Major Revisions">Major Revisions</option>
               </select>
             </div>
-
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Overall Reviewer Manuscript Rating:</label>
-            </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Overall Manuscript Rating</label>
               <input type="number" class="form-control" [(ngModel)]="reviewForm.rating" name="rating" />
             </div>
-          </div>
-          <!--  Feedback form   -->
-          <div class="row">
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Transfer Authorization Response:</label>
-            </div>
-            <div class="col-md-3 mb-3">
-              <select class="form-select" [(ngModel)]="reviewForm.transferAuthorization" name="transferAuthorization"
-                required>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Transfer Authorization Response</label>
+              <select class="form-select" [(ngModel)]="reviewForm.transferAuthorization" name="transferAuthorization" required>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
             </div>
-
-            <div class="col-md-3 mb-3">
-              <label class="form-label">Comments to Editor:</label>
-            </div>
-            <div class="col-md-3 mb-3">
-              <textarea class="form-control" [(ngModel)]="reviewForm.commentsToEditor" name="commentsToEditor"
-                rows="3"></textarea>
-            </div>
           </div>
 
-          <!-- Reviewer Questions -->
-          <div class="row">
-            <div class="col-md-4 mb-3" *ngFor="let question of reviewForm.questions; let i = index">
-              <label class="form-label">{{ question.text }}</label>
-              <div *ngFor="let option of question.options">
-                <input type="radio" [name]="'question' + i" [value]="option" [(ngModel)]="question.answer" required />
-                {{ option }}
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Comments to Editor</label>
+            <textarea class="form-control" [(ngModel)]="reviewForm.commentsToEditor" name="commentsToEditor" rows="3"></textarea>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4" *ngFor="let question of reviewForm.questions; let i = index">
+              <div class="question-card h-100">
+                <label class="form-label fw-semibold small d-block mb-2">{{ question.text }}</label>
+                <div class="form-check" *ngFor="let option of question.options">
+                  <input class="form-check-input" type="radio" [id]="'sub_q' + i + '_' + option"
+                    [name]="'question' + i" [value]="option" [(ngModel)]="question.answer" required />
+                  <label class="form-check-label small" [for]="'sub_q' + i + '_' + option">{{ option }}</label>
+                </div>
               </div>
             </div>
           </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Comments to Author:</label>
-              <textarea class="form-control" [(ngModel)]="reviewForm.commentsToAuthor" name="commentsToAuthor"
-                rows="4"></textarea>
+
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Comments to Author</label>
+              <textarea class="form-control" [(ngModel)]="reviewForm.commentsToAuthor" name="commentsToAuthor" rows="4"></textarea>
             </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Accept / Reject</label>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Accept / Reject</label>
               <select class="form-select" [(ngModel)]="reviewForm.approvalAction" name="approvalAction" required="">
                 <option value="Select" selected>-- Select --</option>
                 <option value="Accept">Accept</option>
                 <option value="Reject">Reject</option>
               </select>
             </div>
-
           </div>
 
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success" [disabled]=" this.reviewForm.commentsToAuthor.length<5">Submit
-              Review</button>
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success px-4" [disabled]="this.reviewForm.commentsToAuthor.length < 5">
+              <i class="bi bi-check2-circle me-1"></i> Submit Review
+            </button>
           </div>
         </form>
       </div>
