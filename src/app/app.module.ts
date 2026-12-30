@@ -69,6 +69,10 @@ import { RecoverAccountComponent } from './views/pages/recover-account/recover-a
 import { ChangePasswordComponent } from './views/pages/Journal-Editors-AdminDashboard/Change-Password/Change-Password.component';
 import { ReviewersRemarksDetailsModule } from './views/pages/Journal-Editors-AdminDashboard/ReviewersRemarks-Details/ReviewersRemarks-Details.module';
 import { ReviewersRemarksDetailsComponent } from './views/pages/Journal-Editors-AdminDashboard/ReviewersRemarks-Details/ReviewersRemarks-Details.component';
+import { ReviewMyManuscriptDetailsModule } from './views/pages/Journal-Editors-AdminDashboard/Review-MyManuscript-Details/Review-MyManuscript-Details.module';
+import { ReviewMyManuscriptDetailsComponent } from './views/pages/Journal-Editors-AdminDashboard/Review-MyManuscript-Details/Review-MyManuscript-Details.component';
+import { ReviewMyRemarksDetailsModule } from './views/pages/Journal-Editors-AdminDashboard/Review-MyRemarks-Details/Review-MyRemarks-Details.module';
+import { ReviewMyRemarksDetailsComponent } from './views/pages/Journal-Editors-AdminDashboard/Review-MyRemarks-Details/Review-MyRemarks-Details.component';
 import { ReviewersHeaderComponent } from './views/pages/Journal-Reviewers-AdminDashboard/Reviewers-Top-Bar/ReviewersHeader.component';
 import { ReviewersHeaderModule } from './views/pages/Journal-Reviewers-AdminDashboard/Reviewers-Top-Bar/ReviewersHeader.moudle';
 import { MyManuscriptDetailsModule } from './views/pages/Journal-Reviewers-AdminDashboard/MyManuscript-Details/MyManuscript-Details.module';
@@ -103,6 +107,14 @@ import { EditorCrudComponent } from './views/pages/Journal-Editors-AdminDashboar
 import { MatCardModule } from "@angular/material/card";
 import { MatOptionModule } from "@angular/material/core";
 import { ManuscriptCrudComponent } from './views/pages/Journal-Editors-AdminDashboard/Manuscript-Crud/Manuscript-Crud.component';
+import { UserAuthorSubmitComponent } from './views/pages/UserDashboard/Author-Submit-Manuscript/author-submit-manuscript.component';
+import { UserAuthorSubmitModule } from './views/pages/UserDashboard/Author-Submit-Manuscript/author-submit-manuscript.module';
+import { UserEditorManuscriptsComponent } from './views/pages/UserDashboard/Editor-Manage-Manuscripts/editor-manage-manuscripts.component';
+import { UserEditorManuscriptsModule } from './views/pages/UserDashboard/Editor-Manage-Manuscripts/editor-manage-manuscripts.module';
+import { UserEditorRemarksComponent } from './views/pages/UserDashboard/Editor-Reviewers-Remarks/editor-reviewers-remarks.component';
+import { UserEditorRemarksModule } from './views/pages/UserDashboard/Editor-Reviewers-Remarks/editor-reviewers-remarks.module';
+import { UserReviewerManuscriptsComponent } from './views/pages/UserDashboard/Reviewer-Manuscripts/reviewer-manuscripts.component';
+import { UserReviewerManuscriptsModule } from './views/pages/UserDashboard/Reviewer-Manuscripts/reviewer-manuscripts.module';
 import { UrlNormalizerService } from './_services/url-normalizer.service';
 import { EdsLoginPageComponent } from './EditorsDashboards/Eds-LoginPage/Eds-LoginPage.component';
 import { EdsTopMenuBarComponent } from './EditorsDashboards/Eds-TopMenuBar/Eds-TopMenuBar.component';
@@ -166,6 +178,8 @@ import { EdsManageManuscriptsComponent } from './EditorsDashboards/Eds-ManageMan
     EditorHeaderComponent, 
     ManuscriptDetailsComponent,
     ReviewersRemarksDetailsComponent,
+    ReviewMyManuscriptDetailsComponent,
+    ReviewMyRemarksDetailsComponent,
     RecoverAccountComponent, 
     ChangePasswordComponent, 
 
@@ -194,7 +208,11 @@ import { EdsManageManuscriptsComponent } from './EditorsDashboards/Eds-ManageMan
     AddNewIssuePageComponent,
     EditorCrudComponent,
     ManuscriptDetailsComponent,
-    ManuscriptCrudComponent
+    ManuscriptCrudComponent,
+    UserAuthorSubmitComponent,
+    UserEditorManuscriptsComponent,
+    UserEditorRemarksComponent,
+    UserReviewerManuscriptsComponent
 
     
   ],
@@ -225,6 +243,8 @@ import { EdsManageManuscriptsComponent } from './EditorsDashboards/Eds-ManageMan
     EditorHeaderModule,
     ManuscriptDetailsModule,
     ReviewersRemarksDetailsModule,
+    ReviewMyManuscriptDetailsModule,
+    ReviewMyRemarksDetailsModule,
     ReviewersHeaderModule,
     MyManuscriptDetailsModule,
     MyRemarksDetailsModule,
@@ -233,6 +253,10 @@ import { EdsManageManuscriptsComponent } from './EditorsDashboards/Eds-ManageMan
     EDManuscriptDetailsModule,
     EDReviewersRemarksDetailsModule,
     submitManuScriptComponentModule,
+    UserAuthorSubmitModule,
+    UserEditorManuscriptsModule,
+    UserEditorRemarksModule,
+    UserReviewerManuscriptsModule,
     MatCardModule,
     MatOptionModule
 ],

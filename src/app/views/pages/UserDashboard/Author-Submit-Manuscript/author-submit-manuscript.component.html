@@ -1,0 +1,200 @@
+<app-topslider></app-topslider>
+<app-journalmenubar></app-journalmenubar>
+<app-journal-inner-menu></app-journal-inner-menu>
+
+<section class="ud-page py-4 px-3 px-lg-4" *ngIf="!isLoginFailed">
+  <div class="container">
+    <!-- Hero Header -->
+    <div class="page-header-card mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <div class="header-icon">
+          <i class="bi bi-cloud-arrow-up-fill"></i>
+        </div>
+        <div>
+          <span class="role-badge mb-1">Author Dashboard</span>
+          <h1 class="page-title mb-0">{{ JournalTitle }}</h1>
+          <p class="page-subtitle mb-0">Prepare, attach, zip, and submit your manuscript files for editorial review</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Strip -->
+    <div class="meta-card mb-4">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="meta-label">Author Name</div>
+          <div class="meta-value">{{ candidateName || 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Author Email</div>
+          <div class="meta-value text-break">{{ userId || 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Editor in Chief</div>
+          <div class="meta-value">{{ EditorInChief || 'NA' }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="meta-label">Journal ID</div>
+          <div class="meta-value text-brand">{{ NewIdForJournal || JournalId || 'NA' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="content-card mb-4">
+      <div class="card-section-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-file-earmark-plus me-2 text-brand"></i> Attach Manuscript Document
+        </h2>
+      </div>
+      <div class="p-4">
+        <form [formGroup]="scriptUploadForm" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+            <!-- #1 Manuscript Title -->
+            <div class="col-12">
+              <label for="ManuScriptTitle" class="form-label fw-semibold">
+                Manuscript Title <span class="text-danger">*</span>
+              </label>
+              <input id="ManuScriptTitle" type="text" class="form-control" formControlName="ManuScriptTitle"
+                placeholder="Enter the full title of your manuscript" [readonly]="hasAddedFirstDocument" />
+              <div *ngIf="submitted && scriptUploadForm.get('ManuScriptTitle')?.invalid" class="invalid-msg mt-1">
+                Manuscript title is required.
+              </div>
+            </div>
+
+            <!-- #2 Submission Type -->
+            <div class="col-md-4">
+              <label for="SubmissionType" class="form-label fw-semibold">Submission Type</label>
+              <select id="SubmissionType" class="form-select" formControlName="SubmissionType"
+                (change)="onSubmissionTypeChange($event)" [attr.disabled]="hasAddedFirstDocument ? true : null">
+                <option value="Select">Select Submission Type</option>
+                <option [value]="dropDown.SubmissionType" *ngFor="let dropDown of SubmissionTypes">
+                  {{ dropDown.SubmissionType }}
+                </option>
+              </select>
+            </div>
+
+            <!-- #3 Manuscript Type -->
+            <div class="col-md-4">
+              <label for="ManuScriptType" class="form-label fw-semibold">Manuscript Type</label>
+              <select id="ManuScriptType" class="form-select" formControlName="ManuScriptType"
+                [attr.disabled]="hasAddedFirstDocument ? true : null">
+                <option value="Select">Select Manuscript Type</option>
+                <option [value]="dropDown.ManuScriptType" *ngFor="let dropDown of ManuScriptTypes">
+                  {{ dropDown.ManuScriptType }}
+                </option>
+              </select>
+            </div>
+
+            <!-- #4 Sub Item Type -->
+            <div *ngIf="submissionType === 'Manuscript'" class="col-md-4">
+              <label for="SubItemType" class="form-label fw-semibold">Sub Item Type</label>
+              <select id="SubItemType" class="form-select" formControlName="SubItemType"
+                [attr.disabled]="allSubItemsAdded ? true : null">
+                <option value="Select">Select Sub Item Type</option>
+                <option [value]="dropDown.SubItemType" *ngFor="let dropDown of SubItemType"
+                  [disabled]="isSubItemUsed(dropDown.SubItemType)">
+                  {{ dropDown.SubItemType }}{{ isSubItemUsed(dropDown.SubItemType) ? ' (Added)' : '' }}
+                </option>
+              </select>
+            </div>
+
+            <!-- #5 Upload File -->
+            <div class="col-12">
+              <label for="File" class="form-label fw-semibold">
+                Upload File <span class="text-danger">*</span>
+              </label>
+              <input type="file" id="File" name="File" formControlName="file" class="form-control"
+                (change)="onFileSelected($event)" accept="*.*"
+                [attr.disabled]="allSubItemsAdded ? true : null" />
+              <div class="callout-hint mt-2">
+                <i class="bi bi-info-circle-fill me-1 text-brand"></i>
+                If file size &gt; 20 MB, kindly send additional files directly to the Editor In Chief.
+              </div>
+              <div class="callout-hint mt-2" *ngIf="allSubItemsAdded">
+                <i class="bi bi-check-circle-fill me-1 text-success"></i>
+                All Sub Item Types have been added. Remove an item below to replace it, or click <strong>Generate ZIP</strong> and <strong>Submit Manuscript</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-brand px-4"
+              [disabled]="scriptUploadForm.invalid || allSubItemsAdded || (submissionType === 'Manuscript' && scriptUploadForm.get('SubItemType')?.value === 'Select')">
+              <i class="bi bi-paperclip me-1"></i> Add Document to Submission
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Cart Table -->
+    <div class="content-card" *ngIf="cartItems.length > 0">
+      <div class="card-section-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-collection me-2 text-brand"></i> Attached Documents Ready for Submission
+        </h2>
+        <span class="stat-pill">{{ cartItems.length }} document(s)</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle dashboard-table mb-0">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Script Type</th>
+              <th>Submission Type</th>
+              <th>Sub Item</th>
+              <th>File Added</th>
+              <th class="text-center" style="width: 110px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of cartItems; let i = index">
+              <td class="fw-semibold">{{ item.ManuScriptTitle }}</td>
+              <td>{{ item.ManuScriptType }}</td>
+              <td>{{ item.SubmissionType }}</td>
+              <td>{{ (item.SubItemType == 'Select' || !item.SubItemType) ? 'NA' : item.SubItemType }}</td>
+              <td class="small text-muted">{{ getFileName(item.file) }}</td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-soft-danger" (click)="removeFromCart(i)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="submission-actions p-4 text-center">
+        <p class="small text-muted mb-3">
+          <i class="bi bi-lightbulb me-1 text-brand"></i>
+          <strong>Step 1:</strong> Click <strong>Generate ZIP</strong> to bundle all attached files.
+          <strong>Step 2:</strong> Click <strong>Submit Manuscript</strong> to complete upload.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+          <button type="button" class="btn btn-outline-brand px-4" (click)="generateZip()">
+            <i class="bi bi-file-earmark-zip me-1"></i> Generate ZIP
+          </button>
+          <button type="button" class="btn btn-brand px-4" (click)="uploadFile()" [disabled]="!generatedFile">
+            <i class="bi bi-send-check me-1"></i> Submit Manuscript
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Full-page Upload Loader -->
+<div class="full-page-loader" *ngIf="IsUploading">
+  <div class="loader-spinner">
+    <div class="spinner-border text-brand" role="status">
+      <span class="visually-hidden">Uploading...</span>
+    </div>
+    <div>
+      <div class="fw-bold text-dark">Uploading Manuscript</div>
+      <div class="small text-muted">Please wait while your files are submitted...</div>
+    </div>
+  </div>
+</div>
+

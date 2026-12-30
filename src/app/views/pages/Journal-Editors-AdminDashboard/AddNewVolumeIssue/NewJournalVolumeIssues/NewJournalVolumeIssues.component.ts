@@ -246,22 +246,28 @@ export class NewJournalVolumeIssuesComponent implements OnInit {
               title: 'Issues are uploaded successfully ',
               text: '',
               icon: 'success',
+            }).then(() => {
+              window.location.reload();
             });
           } else if (errorCode == -1) {
             Swal.fire({
               title: 'Max issues are already uploaded',
               icon: 'error',
+            }).then(() => {
+              window.location.reload();
             });
           } else {
             Swal.fire({
               title: 'Some Technical Issue',
               text: '',
               icon: 'error',
+            }).then(() => {
+              window.location.reload();
             });
           }
         },
         error: (err: any) => {
-          console.error('AddNewIssuesDetails API error:', err);
+          // console.error('AddNewIssuesDetails API error:', err);
           const statusText = err?.status ? ` (Status ${err.status})` : '';
           const detailMsg =
             err?.error?.title ||
@@ -272,6 +278,8 @@ export class NewJournalVolumeIssuesComponent implements OnInit {
             title: `Error Occurred${statusText}`,
             text: detailMsg,
             icon: 'error',
+          }).then(() => {
+            window.location.reload();
           });
         },
       });

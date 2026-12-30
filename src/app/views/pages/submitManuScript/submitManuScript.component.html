@@ -2,938 +2,685 @@
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
 
+<!-- Full-page Upload Loader -->
 <ng-container *ngIf="IsUploading; else dataLoadedBlock">
-  <div class="text-center">
-    <div class="text-center">
-      <span class="text-danger fs-3">Loading </span><br />
-      <div class="spinner-grow text-dark text-center" style="width: 6rem; height: 6rem;" role="status"></div>
+  <div class="full-page-loader">
+    <div class="loader-spinner">
+      <div class="spinner-border text-brand" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <div>
+        <div class="fw-bold text-dark">Processing Request</div>
+        <div class="small text-muted">Please wait while we upload your manuscript...</div>
+      </div>
     </div>
   </div>
 </ng-container>
+
 <ng-template #dataLoadedBlock>
-  <div class="row" id="ActionPage" *ngIf="isLoginFailed===false; else loginFailed">
-    <div class="row d-flex justify-content-center mt-2">
-
-      <div class="main-heading text-center mt-5">
-        <h1>
-          {{this.JournalTitle}}
-        </h1>
-      </div>
-    </div>
-
-    <div class="row mt-2 mb-4 d-flex justify-content-center p-5">
-      <div class="card">
-        <div class="card-body">
-          <div class="row d-flex justify-content-around">
-            <label class="col-12 col-sm-6 col-lg-3">User Name</label>
-
-
-            <label class="col-12 col-sm-6 col-lg-3 text-dark">{{this.candidateName}} </label>
+  <section class="sm-page py-4 px-3 px-lg-4" id="ActionPage" *ngIf="isLoginFailed === false; else loginFailed">
+    <div class="container-fluid">
+      <!-- Journal Hero Header -->
+      <div class="page-header-card mb-4">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8 d-flex align-items-center gap-3">
+            <div class="header-icon">
+              <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+            <div>
+              <span class="role-badge mb-1">Unified Portal Dashboard</span>
+              <h1 class="page-title mb-0">{{ this.JournalTitle }}</h1>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex justify-content-md-end">
+            <div class="user-pill">
+              <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
+              <div>
+                <div class="meta-label">Logged in as</div>
+                <div class="fw-bold text-dark small">{{ this.candidateName || 'User' }}</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Dashboard Tab Navigation -->
-    <nav>
-      <div class="nav nav-tabs mt-4 d-flex justify-content-center" id="nav-tab" role="tablist">
-        <button *ngFor="let action of UserRolesArray; let i = index" class="dashboardButton me-5"
-          [class.active]="selectedDashboard === action.id" (click)="selectDashboard(action.id)" type="button">
-          {{action.label}} Dashboard
-        </button>
+      <!-- Role Dashboard Tab Navigation -->
+      <div class="role-tabs-wrap mb-4">
+        <div class="d-flex justify-content-center flex-wrap gap-2" role="tablist">
+          <button *ngFor="let action of UserRolesArray" class="role-tab-btn"
+            [class.active]="selectedDashboard === action.id" (click)="selectDashboard(action.id)" type="button">
+            <i class="bi me-1"
+              [ngClass]="{
+                'bi-cloud-arrow-up': action.label === 'Author/ Submit Manuscript',
+                'bi-clipboard2-check': action.label === 'Reviewer',
+                'bi-person-check': action.label === 'Editor',
+                'bi-building': action.label === 'Publisher'
+              }"></i>
+            {{ action.label }} Dashboard
+          </button>
+        </div>
       </div>
-    </nav>
 
-    <div class="tab-content mt-4 blockHeight" id="nav-tabContent">
-      <div *ngFor="let action of UserRolesArray; let i = index" class="tab-pane fade"
-        [class.show]="selectedDashboard === action.id" [class.active]="selectedDashboard === action.id"
-        id="{{ action.id }}" role="tabpanel">
-        <ng-container [ngSwitch]="action.label">
+      <div class="tab-content" id="roleDashboardTabContent">
+        <div *ngFor="let action of UserRolesArray" class="tab-pane fade"
+          [class.show]="selectedDashboard === action.id" [class.active]="selectedDashboard === action.id"
+          [id]="action.id" role="tabpanel">
+          <ng-container [ngSwitch]="action.label">
 
-          <!-- Author Dashboard Author/ Submit Manuscript Dashboard -->
-          <div *ngSwitchCase="'Author/ Submit Manuscript'">
-            <!-- Toolbar for global actions -->
-            <div class="d-flex justify-content-end mb-3">
-              <!-- <button class="btn btn-outline-primary me-2" (click)="openAssignReviewerModal()">
-                <i class="bi bi-person-plus"></i> Assign Reviewer
-              </button> -->
-              <!-- Add more global actions here if needed -->
-            </div>
-
-            <div class="row d-flex p-3 align-items-center justify-content-center ">
-              <div class="col-md-12 grid-margin stretch-card">
-
-                <div class="text-center">
-                  <h2 class="text-center text-danger mb-2"> {{ action.label }} Dashboard </h2>
+            <!-- ================= AUTHOR DASHBOARD ================= -->
+            <div *ngSwitchCase="'Author/ Submit Manuscript'">
+              <!-- Metadata Bar -->
+              <div class="meta-card mb-4">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <div class="meta-label">Editor in Chief</div>
+                    <div class="meta-value">{{ bookData?.editorName || 'NA' }}</div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="meta-label">Journal ID</div>
+                    <div class="meta-value text-brand">{{ this.NewIdForJournal || 'NA' }}</div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="meta-label">Editor Email</div>
+                    <div class="meta-value text-break">{{ this.AuthorEmailId || 'NA' }}</div>
+                  </div>
                 </div>
-                <div class="container  ">
-                  <div class="row  mb-3">
-                    <h4 class="mb-4 mt-4 text-start">Submit Manuscript Form</h4>
-                  </div>
-                  <div class="row  mb-2 d-none">
-                    <div class="col-md-2 ">
-                      <label class="form-label">Volume:</label>
-                    </div>
-                    <div class="col-md-4 text-start ">
-                      <span class="text-dark">{{ bookData?.volume == null ? 'NA' : bookData.volume }}</span>
-                    </div>
-                    <div class="col-md-2">
-                      <label class=" form-label">Year:</label>
-                    </div>
-                    <div class="col-md-4">
-                      <span class="text-dark">{{ bookData?.publishDate == null ? 'NA' : bookData.publishDate }}</span>
-                    </div>
-                  </div>
-                  <div class="row mb-4">
-                    <div class="col-md-2">
-                      <label class="form-label">Editor in Chief:</label>
-                    </div>
-                    <div class="col-md-4 text-start">
-                      <span class="text-dark">{{ bookData?.editorName }}</span>
-                    </div>
-                  </div>
-                  <div class="row mb-4">
-                    <div class="col-md-2">
-                      <label for="journalId">Journal ID:</label>
-                    </div>
-                    <div class="col-md-4">
-                      <span class="text-dark">{{ this.NewIdForJournal }}</span>
-                    </div>
-                  </div>
-                  <div class="row mb-4">
-                    <div class="col-md-2">
-                      <label for="journalId">Editor Email: </label>
-                    </div>
-                    <div class="col-md-4">
-                      <span class="text-dark">{{ this.AuthorEmailId }}</span>
-                    </div>
-                  </div>
+                <div class="d-none">
+                  <span>{{ bookData?.volume == null ? 'NA' : bookData.volume }}</span>
+                  <span>{{ bookData?.publishDate == null ? 'NA' : bookData.publishDate }}</span>
+                </div>
+              </div>
+
+              <!-- Submit Form Card -->
+              <div class="content-card mb-4">
+                <div class="card-section-header">
+                  <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-file-earmark-plus me-2 text-brand"></i> Submit Manuscript Form
+                  </h2>
+                </div>
+                <div class="p-4">
                   <form [formGroup]="scriptUploadForm" (ngSubmit)="onSubmit()">
-                    <div class="row mb-4 d-none">
-                      <div class="col-md-2">
-                        <label for="journalTitle">Journal Title:</label>
-                      </div>
-                      <div class="col-md-4 text-start">
-                        <span class="text-dark">{{ JournalTitle }}</span>
-                      </div>
-                      <div class="col-md-2">
-                        <label for="JournalSubTitle">Journal SubTitle:</label>
-                      </div>
-                      <div class="col-md-4">
-                        <span class="text-dark">{{ JournalSubTitle }}</span>
-                      </div>
+                    <div class="d-none">
+                      <span>{{ JournalTitle }}</span>
+                      <span>{{ JournalSubTitle }}</span>
                     </div>
 
-                    <div class="row mb-4 mt-2">
-                      <div class="col-md-2 mt-3">
-                        <label for="ManuScriptTitle">Manuscript Title</label>
-                      </div>
-                      <div class="col-md-4">
-                        <input type="text" class="form-control" formControlName="ManuScriptTitle"
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label for="ManuScriptTitle" class="form-label fw-semibold">
+                          Manuscript Title <span class="text-danger">*</span>
+                        </label>
+                        <input id="ManuScriptTitle" type="text" class="form-control" formControlName="ManuScriptTitle"
                           placeholder="Provide Manuscript Title" />
-                        <div *ngIf="submitted || scriptUploadForm.get('ManuScriptTitle')?.touched" class="text-danger">
-                          <small *ngIf="scriptUploadForm.get('ManuScriptTitle')?.errors?.['required']">Manuscript Title
-                            is required.</small>
+                        <div *ngIf="submitted || scriptUploadForm.get('ManuScriptTitle')?.touched" class="invalid-msg mt-1">
+                          <small *ngIf="scriptUploadForm.get('ManuScriptTitle')?.errors?.['required']">Manuscript Title is required.</small>
                         </div>
                       </div>
-                    </div>
 
-                    <div class="row mb-4">
-                      <div class="col-md-2">
-                        <label for="ManuScriptType">Manuscript Type:</label>
-                      </div>
                       <div class="col-md-4">
-                        <select class="form-select" formControlName="ManuScriptType">
-                          <option value="Select" disabled selected>Select Manuscript Type</option>
+                        <label for="ManuScriptType" class="form-label fw-semibold">Manuscript Type</label>
+                        <select id="ManuScriptType" class="form-select" formControlName="ManuScriptType">
+                          <option value="Select" disabled>Select Manuscript Type</option>
                           <option [value]="dropDown.ManuScriptType" *ngFor="let dropDown of ManuScriptTypes">
                             {{ dropDown.ManuScriptType }}
                           </option>
                         </select>
-                        <div *ngIf="submitted || scriptUploadForm.get('ManuScriptType')?.touched" class="text-danger">
-                          <small *ngIf="scriptUploadForm.get('ManuScriptType')?.errors?.['required']">Manuscript Type is
-                            required.</small>
+                        <div *ngIf="submitted || scriptUploadForm.get('ManuScriptType')?.touched" class="invalid-msg mt-1">
+                          <small *ngIf="scriptUploadForm.get('ManuScriptType')?.errors?.['required']">Manuscript Type is required.</small>
                         </div>
                       </div>
-                    </div>
 
-                    <div class="row mb-4">
-                      <div class="col-md-2">
-                        <label for="SubmissionType" class="form-label">Submission Type:</label>
-                      </div>
                       <div class="col-md-4">
-                        <select class="form-select" formControlName="SubmissionType"
+                        <label for="SubmissionType" class="form-label fw-semibold">Submission Type</label>
+                        <select id="SubmissionType" class="form-select" formControlName="SubmissionType"
                           (change)="onSubmissionTypeChange($event)">
-                          <option value="Select" disabled selected>Select Submission Type</option>
+                          <option value="Select" disabled>Select Submission Type</option>
                           <option [value]="dropDown.SubmissionType" *ngFor="let dropDown of SubmissionTypes">
                             {{ dropDown.SubmissionType }}
                           </option>
                         </select>
-                        <div *ngIf="submitted || scriptUploadForm.get('SubmissionType')?.touched" class="text-danger">
-                          <small *ngIf="scriptUploadForm.get('SubmissionType')?.errors?.['required']">Submission Type is
-                            required.</small>
+                        <div *ngIf="submitted || scriptUploadForm.get('SubmissionType')?.touched" class="invalid-msg mt-1">
+                          <small *ngIf="scriptUploadForm.get('SubmissionType')?.errors?.['required']">Submission Type is required.</small>
                         </div>
                       </div>
-                    </div>
 
-                    <div *ngIf="submissionType === 'Manuscript'" class="row mb-3">
-                      <div class="col-md-2">
-                        <label for="SubItemType" class="form-label">Sub Item Type:</label>
-                      </div>
-                      <div class="col-md-4">
-                        <select class="form-select" formControlName="SubItemType">
-                          <option value="Select" disabled selected>Select Sub Item Type</option>
+                      <div *ngIf="submissionType === 'Manuscript'" class="col-md-4">
+                        <label for="SubItemType" class="form-label fw-semibold">Sub Item Type</label>
+                        <select id="SubItemType" class="form-select" formControlName="SubItemType">
+                          <option value="Select" disabled>Select Sub Item Type</option>
                           <option [value]="dropDown.SubItemType" *ngFor="let dropDown of SubItemType">
                             {{ dropDown.SubItemType }}
                           </option>
                         </select>
                       </div>
-                    </div>
 
-                    <div class="row">
-                      <div class="col-md-2">
-                        <label for="file" class="form-label">Upload File:</label>
-                      </div>
-                      <div class="col-md-4">
+                      <div class="col-12">
+                        <label for="File" class="form-label fw-semibold">Upload File <span class="text-danger">*</span></label>
                         <input type="file" id="File" name="File" formControlName="file" class="form-control"
                           (change)="onFileSelected($event)" accept="*.*" />
-                      </div>
-                      <div class="col-md-6 text-center text-danger">
-                        If file size > 20 MB kindly send additional file to Editor In Chief
+                        <div class="callout-hint mt-2">
+                          <i class="bi bi-info-circle-fill me-1 text-brand"></i>
+                          If file size &gt; 20 MB, kindly send additional file to Editor In Chief.
+                        </div>
                       </div>
                     </div>
 
-                    <div class="row">
-                      <div class="col-md-12 text-center">
-                        <button type="submit" class="btn btn-primary" [disabled]="scriptUploadForm.invalid">Attach More
-                          Document</button>
-                      </div>
+                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                      <button type="submit" class="btn btn-brand px-4" [disabled]="scriptUploadForm.invalid">
+                        <i class="bi bi-paperclip me-1"></i> Attach More Document
+                      </button>
                     </div>
                   </form>
-  
+                </div>
+              </div>
+
+              <!-- Cart Items Card -->
+              <div class="content-card" *ngIf="cartItems.length > 0">
+                <div class="card-section-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-collection me-2 text-brand"></i> Manuscript Details for Submission
+                  </h2>
+                  <span class="stat-pill">{{ cartItems.length }} attached</span>
                 </div>
 
-                 
-
-
-              </div>
-              <div class="container  ">
-                <!-- Cart Items Dashboard -->
-                <div class="mt-5" *ngIf="cartItems.length > 0">
-                  <h5>Manuscript Details for Submission</h5>
-                  <table class="table table-bordered table-hover">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle dashboard-table mb-0">
                     <thead>
                       <tr>
                         <th>Manuscript Title</th>
                         <th>Script Type</th>
                         <th>Submission Type</th>
-                        <th>SubItem </th>
-                        <th>File Added </th>
-                        <th>Action</th>
+                        <th>SubItem</th>
+                        <th>File Added</th>
+                        <th class="text-center" style="width: 120px;">Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr *ngFor="let item of cartItems; let i = index">
-                        <td>{{ item.ManuScriptTitle }}</td>
+                        <td class="fw-semibold">{{ item.ManuScriptTitle }}</td>
                         <td>{{ item.ManuScriptType }}</td>
                         <td>{{ item.SubmissionType }}</td>
-                        <td>{{ (item.SubItemType=='Select' || item.SubItemType=='') ? 'NA':item.SubItemType }}</td>
-                        <td>{{ getFileName(item.file) }}</td>
-                        <td>
-                          <!-- Dropdown for row actions -->
-                          <div class="dropdown">
-                            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton{{i}}"
-                              data-bs-toggle="dropdown" aria-expanded="false">
-                              Actions
-                            </button>
-                            <ul class="dropdown-menu">
-                              <li><a class="dropdown-item" href="#" (click)="removeFromCart(i)">Remove</a></li>
-                              <!-- Add more row actions here if needed -->
-                            </ul>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td colspan="6" class="text-center">
-                          <button (click)="generateZip()">Generate ZIP</button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td colspan="6" class="text-center">
-                          <label for="noteMsg" class="form-label">Note: Kindly click on generate Zip Button to enable
-                            the Submit
-                            Manuscript Button </label>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td colspan="6"> <button class="btn btn-dark" (click)="uploadFile()"
-                            [disabled]="!this.generatedFile">Submit Manuscript </button>
+                        <td>{{ (item.SubItemType == 'Select' || item.SubItemType == '') ? 'NA' : item.SubItemType }}</td>
+                        <td class="small text-muted">{{ getFileName(item.file) }}</td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-sm btn-soft-danger" (click)="removeFromCart(i)">
+                            <i class="bi bi-trash me-1"></i> Remove
+                          </button>
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
+
+                <div class="submission-actions p-4 text-center">
+                  <p class="small text-muted mb-3">
+                    <i class="bi bi-lightbulb me-1 text-brand"></i>
+                    <strong>Note:</strong> Kindly click on <strong>Generate ZIP</strong> to enable the <strong>Submit Manuscript</strong> button.
+                  </p>
+                  <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <button type="button" class="btn btn-outline-brand px-4" (click)="generateZip()">
+                      <i class="bi bi-file-earmark-zip me-1"></i> Generate ZIP
+                    </button>
+                    <button type="button" class="btn btn-brand px-4" (click)="uploadFile()" [disabled]="!this.generatedFile">
+                      <i class="bi bi-send-check me-1"></i> Submit Manuscript
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-
-          <!-- Reviewer Dashboard -->
-          <div *ngSwitchCase="'Reviewer'">
-            <div class="row">
-              <div class="text-center">
-                <h2 class="text-center text-danger mb-5"> {{action.label}} Dashboard </h2>
+            <!-- ================= REVIEWER DASHBOARD ================= -->
+            <div *ngSwitchCase="'Reviewer'">
+              <div class="d-flex justify-content-center flex-wrap gap-2 mb-4" role="tablist">
+                <button class="sub-tab-btn active" id="ManuscriptToReview-all-tab" data-bs-toggle="tab"
+                  data-bs-target="#ManuscriptToReview-all" type="button" role="tab"
+                  aria-controls="ManuscriptToReview-all" aria-selected="true">
+                  <i class="bi bi-files me-1"></i> Manuscript To Review
+                </button>
+                <button class="sub-tab-btn" id="Reviewed-all-tab" data-bs-toggle="tab"
+                  data-bs-target="#Reviewed-all" type="button" role="tab" aria-controls="Reviewed-all"
+                  aria-selected="false">
+                  <i class="bi bi-chat-square-quote me-1"></i> Reviewers Remarks
+                </button>
               </div>
 
-              <nav>
-                <div class="nav nav-tabs d-flex justify-content-center" id="nav-tab" role="tablist">
-                  <!-- Manuscript To Review Tab -->
-                  <button class="dashboardButton me-5 active" id="ManuscriptToReview-all-tab" data-bs-toggle="tab"
-                    data-bs-target="#ManuscriptToReview-all" type="button" role="tab"
-                    aria-controls="ManuscriptToReview-all" aria-selected="true">
-                    Manuscript To Review
-                  </button>
-
-                  <!-- Reviewers Tab -->
-                  <button class="dashboardButton ms-5" id="Reviewed-all-tab" data-bs-toggle="tab"
-                    data-bs-target="#Reviewed-all" type="button" role="tab" aria-controls="Reviewed-all"
-                    aria-selected="false">
-                    Reviewers Remarks
-                  </button>
-                </div>
-              </nav>
-
-              <!-- SINGLE tab-content wrapper for all tab panes -->
-              <div class="tab-content mt-4" id="nav-tabContent">
-
-                <!-- Manuscript Tab Content (Initially Active) -->
+              <div class="tab-content" id="reviewerSubTabContent">
+                <!-- Manuscript To Review -->
                 <div class="tab-pane fade show active" id="ManuscriptToReview-all" role="tabpanel"
                   aria-labelledby="ManuscriptToReview-all-tab">
-                  <div class="text-center">
-                    <h2 class="text-center text-danger mb-2"> To Review Manuscript Details </h2>
+                  <div class="content-card" *ngIf="this.ReviewerData?.length > 0; else NoRevData">
+                    <div class="card-section-header d-flex justify-content-between align-items-center">
+                      <h2 class="h6 fw-bold mb-0"><i class="bi bi-file-earmark-check me-2 text-brand"></i>To Review Manuscript Details</h2>
+                      <span class="stat-pill">{{ ReviewerData.length }} assigned</span>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle dashboard-table mb-0">
+                        <thead>
+                          <tr>
+                            <th class="text-center" style="width: 65px;">Sr. No</th>
+                            <th *ngFor="let col of ReviewerdisplayedColumns">{{ ReviewercolumnHeaders[col] }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let row of paginatedReviewerData; let i = index">
+                            <td class="text-center text-muted fw-semibold">{{ i + 1 }}</td>
+                            <td *ngFor="let col of ReviewerdisplayedColumns">
+                              <ng-container [ngSwitch]="col">
+                                <button *ngSwitchCase="'fileUrl'" class="btn btn-sm btn-brand-dark" title="View File"
+                                  (click)="onSelectFileX(row[col])">
+                                  <i class="bi bi-file-earmark-text"></i>
+                                </button>
+                                <button *ngSwitchCase="'journalId'" class="btn btn-sm btn-outline-brand" title="Submit Review"
+                                  (click)="onTakeAction2(row)" data-bs-toggle="modal" data-bs-target="#ReviewerModal">
+                                  <i class="bi bi-pencil-square me-1"></i> Review
+                                </button>
+                                <span *ngSwitchCase="'manuScriptType'">
+                                  <span class="badge-soft badge-soft-brand">{{ row[col]?.length > 0 ? row[col] : 'NA' }}</span>
+                                </span>
+                                <span *ngSwitchDefault>{{ row[col] }}</span>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+                      <span class="small text-muted">
+                        Page <strong>{{ currentPageReviewer }}</strong> of <strong>{{ totalPagesReviewer }}</strong>
+                      </span>
+                      <div class="d-flex gap-2">
+                        <button (click)="previousPageReviewer()" class="btn btn-sm btn-outline-secondary px-3"
+                          [disabled]="currentPageReviewer == 1">Previous</button>
+                        <button (click)="nextPageReviewer()" class="btn btn-sm btn-outline-secondary px-3"
+                          [disabled]="currentPageReviewer == totalPagesReviewer">Next</button>
+                      </div>
+                    </div>
                   </div>
-                  <div class="col-md-12 stretch-card accordionColor tableHeight">
-                    <div class="card accordionColor ">
-                      <div class="card-body accordionColor " *ngIf="this.ReviewerData?.length>0; else NoData">
-                        <div class="table-responsive">
-                          <table class="table  table-hover">
-                            <thead>
-                              <tr>
-                                <th> Sr.No</th>
-                                <th *ngFor="let col of ReviewerdisplayedColumns">{{ ReviewercolumnHeaders[col] }}</th>
-                                <!-- <th colspan="2"> Accept / Reject</th> -->
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr *ngFor="let row of paginatedReviewerData; let i = index">
-                                <td>{{ i + 1 }}</td>
-                                <td *ngFor="let col of ReviewerdisplayedColumns">
-                                  <ng-container [ngSwitch]="col">
-                                    <button *ngSwitchCase="'fileUrl'" class="btn btn-dark btn-sm"
-                                      (click)="onSelectFileX(row[col])">
-                                      <!-- View File -->
-                                      <i class="bi bi-file-earmark-text "></i>
-                                    </button>
+                  <ng-template #NoRevData>
+                    <div class="empty-state-card text-center">
+                      <div class="empty-icon mx-auto mb-3"><i class="bi bi-inbox"></i></div>
+                      <h2 class="h5 fw-bold text-dark mb-1">No Data Found</h2>
+                      <p class="text-muted mb-0">No manuscripts are currently assigned for review.</p>
+                    </div>
+                  </ng-template>
+                </div>
 
-                                    <button *ngSwitchCase="'journalId'" class="btn btn-danger btn-sm"
-                                      (click)="onTakeAction2(row)" data-bs-toggle="modal"
-                                      data-bs-target="#ReviewerModal">
-                                      <!-- Take Action -->
-                                      <i class="bi bi-exclamation-circle"></i>
-                                    </button>
-                                    <span *ngSwitchCase="'manuScriptType'">
-                                      {{row[col]?.length>0? row[col]: 'NA'}}
+                <!-- Reviewed Remarks -->
+                <div class="tab-pane fade" id="Reviewed-all" role="tabpanel" aria-labelledby="Reviewed-all-tab">
+                  <div class="content-card">
+                    <div class="card-section-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                      <h2 class="h6 fw-bold mb-0"><i class="bi bi-chat-square-quote me-2 text-brand"></i>Reviewed Manuscript Details</h2>
+                      <div class="search-box">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" class="form-control" placeholder="Search reviewer remarks..."
+                          [(ngModel)]="searchText" (input)="applySearch()" />
+                      </div>
+                    </div>
+                    <ng-container *ngIf="filteredReviewerRemarksData.length > 0; else NoRevRemarks">
+                      <div class="table-responsive">
+                        <table class="table table-hover align-middle dashboard-table mb-0">
+                          <thead>
+                            <tr>
+                              <th *ngFor="let col of ReviewerRemarksdisplayedColumns">
+                                {{ displayedReviewerRemarksColumnHeaders[col] }}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let row of paginatedReviewerRemarks">
+                              <td *ngFor="let col of ReviewerRemarksdisplayedColumns">
+                                <ng-container [ngSwitch]="col">
+                                  <button *ngSwitchCase="'fileUrl'" class="btn btn-sm btn-brand-dark"
+                                    (click)="onSelectFileEditorX(row[col])">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                  </button>
+                                  <span *ngSwitchCase="'journalId'">
+                                    <ng-container *ngIf="row.isActionable !== undefined">
+                                      <div *ngIf="row.isActionable === null; else actionAppliedR" class="d-flex gap-1 justify-content-center">
+                                        <button class="btn btn-success btn-sm" (click)="ChangeApproveStatus(row)">
+                                          <i class="bi bi-check-circle"></i>
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" (click)="DisapproveStatus(row)">
+                                          <i class="bi bi-x-circle"></i>
+                                        </button>
+                                      </div>
+                                      <ng-template #actionAppliedR>
+                                        <span class="badge-soft badge-soft-muted">Action Applied</span>
+                                      </ng-template>
+                                    </ng-container>
+                                  </span>
+                                  <span *ngSwitchCase="'isApproved'">
+                                    <span class="badge-soft" [ngClass]="row[col] == '1' ? 'badge-soft-success' : 'badge-soft-danger'">
+                                      {{ row[col] == '1' ? 'Approved' : 'Not Approved' }}
                                     </span>
-
-                                    <span *ngSwitchDefault>{{ row[col] }}</span>
-                                  </ng-container>
-                                </td>
-
-
-                              </tr>
-                            </tbody>
-                          </table>
-
-                          <div class="pagination-controls">
-                            <button (click)="previousPageReviewer()" class="btn btn-dark btn-sm"
-                              [disabled]="currentPageReviewer == 1">Previous</button>
-                            <span> Page {{ currentPageReviewer }} of {{ totalPagesReviewer }} </span>
-                            <button (click)="nextPageReviewer()" class="btn btn-dark btn-sm"
-                              [disabled]="currentPageReviewer == totalPagesReviewer">Next</button>
-                          </div>
+                                  </span>
+                                  <span *ngSwitchCase="'newInformationRating'">
+                                    {{ row[col] !== null ? row[col] : 'N/A' }}
+                                  </span>
+                                  <span *ngSwitchCase="'approvalStatus'">
+                                    <span class="badge-soft" [ngClass]="{
+                                      'badge-soft-warning': row.isActionable == null,
+                                      'badge-soft-success': row.isActionable == 1,
+                                      'badge-soft-danger': row.isActionable == 0
+                                    }">
+                                      {{ row.isActionable == null ? 'Pending' : row.isActionable == 1 ? 'Approved' : 'Rejected' }}
+                                    </span>
+                                  </span>
+                                  <span *ngSwitchDefault>{{ row[col] }}</span>
+                                </ng-container>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="small text-muted">
+                          Page <strong>{{ currentPageReviewerRemarks }}</strong> of <strong>{{ totalPagesReviewerRemarks }}</strong>
+                        </span>
+                        <div class="d-flex gap-2">
+                          <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageReviewerRemarks()"
+                            [disabled]="currentPageReviewerRemarks === 1">Previous</button>
+                          <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageReviewerRemarks()"
+                            [disabled]="currentPageReviewerRemarks >= totalPagesReviewerRemarks">Next</button>
                         </div>
                       </div>
-                      <ng-template #NoData>
-                        <div class="themeClr">
-                          <h1 class="fs-2 text-center vh-50 p-3 m-4 "> No Data Found </h1>
-                        </div>
-                      </ng-template>
-                    </div>
+                    </ng-container>
+                    <ng-template #NoRevRemarks>
+                      <div class="empty-state-card text-center m-3">
+                        <div class="empty-icon mx-auto mb-3"><i class="bi bi-chat-left-dots"></i></div>
+                        <h2 class="h5 fw-bold text-dark mb-1">No Data Found</h2>
+                      </div>
+                    </ng-template>
                   </div>
                 </div>
               </div>
             </div>
-            <!-- Reviewers Tab -->
-            <div class="tab-pane fade" id="Reviewed-all" role="tabpanel" aria-labelledby="Reviewed-all-tab">
-              <div class="text-center">
-                <h2 class="text-center text-danger mb-2"> Reviewed Manuscript Details </h2>
-              </div>
-              <div class="container-fluid table-bordered table-responsive">
-                <div class="row">
-                  <div class="d-flex justify-content-center mb-2">
-                    <div class="col-md-2">
-                      <input type="text" class="form-control w-10" placeholder="Search Reviewer Remarks..."
-                        [(ngModel)]="searchText" (input)="applySearch()" />
-                    </div>
-                  </div>
-                  <div class="col-md-12 stretch-card">
-                    <div class="card accordionColor ">
-                      <div class="card-body accordionColor "
-                        *ngIf="filteredReviewerRemarksData.length > 0; else NoData">
 
-                        <div class="table-responsive">
-                          <table class="table table-bordered">
-                            <thead>
-                              <tr>
-                                <th *ngFor="let col of ReviewerRemarksdisplayedColumns">
-                                  {{ displayedReviewerRemarksColumnHeaders[col] }}
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr *ngFor="let row of paginatedReviewerRemarks">
-                                <td *ngFor="let col of ReviewerRemarksdisplayedColumns">
-                                  <ng-container [ngSwitch]="col">
-                                    <button *ngSwitchCase="'fileUrl'" class="btn btn-dark btn-sm"
-                                      (click)="onSelectFileEditorX(row[col])">
-                                      <i class="bi bi-file-earmark-text"></i>
-                                    </button>
-                                    <span *ngSwitchCase="'journalId'" class="col-md-6">
-                                      <ng-container *ngIf="row.isActionable !== undefined">
-                                        <div *ngIf="row.isActionable === null; else actionApplied">
-                                          <button class="btn btn-success btn-sm" (click)="ChangeApproveStatus(row)">
-                                            <i class="bi bi-check-circle"></i>
-                                          </button>
-                                          <button class="btn btn-danger btn-sm" (click)="DisapproveStatus(row)">
-                                            <i class="bi bi-x-circle"></i>
-                                          </button>
-                                        </div>
-                                        <ng-template #actionApplied>
-                                          <span class="text-danger "> <i class="bi bi-x-circle  "><br /></i></span>
-                                        </ng-template>
-                                      </ng-container>
-                                    </span>
-
-                                    <!-- <span *ngSwitchCase="'journalId'" class="col-md-6">
-                                                  <ng-container *ngIf="row.isActionable; else NoApp">
-                                                    <button class="btn btn-success btn-sm" (click)="ChangeApproveStatus(row)"
-                                                      [ngClass]="'btn-success'">
-                                                      <i class="bi bi-check-circle"></i>
-                                                    </button>
-                                                    <button class="btn btn-danger btn-sm" (click)="DisapproveStatus(row)"
-                                                      [ngClass]=" 'btn-danger'">
-                                                      <i class="bi bi-x-circle"></i>
-                                                    </button>
-                                                  </ng-container>
-                                                  <ng-template #NoApp>
-                                                    <span class="text-danger "> <i class="bi bi-x-circle  "></i><br />Action Applied
-                                                    </span>
-                                                  </ng-template>
-                      
-                      
-                                                </span> -->
-
-                                    <span *ngSwitchCase="'isApproved'">
-                                      <span [ngClass]="row[col] == '1' ? 'text-success' : 'text-danger'">
-                                        {{ row[col] == '1' ? 'Approved' : 'Not Approved' }}
-                                      </span>{{row[col]}}
-                                    </span>
-                                    <span *ngSwitchCase="'newInformationRating'">
-                                      {{ row[col] !== null ? row[col] : 'N/A' }}
-                                    </span>
-                                    <span *ngSwitchCase="'approvalStatus'">
-                                      <span
-                                        [ngClass]="{'text-warning': row.isActionable == null,'text-success': row.isActionable == 1,'text-danger': row.isActionable == 0}">
-                                        {{ row.isActionable == null ? 'Pending' : row.isActionable == 1 ? 'Approved' :
-                                        'Rejected'
-                                        }}
-                                      </span>
-                                    </span>
-                                    <span *ngSwitchDefault>{{ row[col] }}</span>
-                                  </ng-container>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-
-
-                          <div class="pagination-controls">
-                            <button (click)="previousPageReviewerRemarks()"
-                              [disabled]="currentPageReviewerRemarks === 1">Previous</button>
-                            <span> Page {{ currentPageReviewerRemarks }} of {{ totalPagesReviewerRemarks }} </span>
-                            <button (click)="nextPageReviewerRemarks()"
-                              [disabled]="currentPageReviewerRemarks >= totalPagesReviewerRemarks">Next</button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <ng-template #NoData>
-                        <div class="themeClr">
-                          <h1 class="fs-2 text-center vh-50 p-3 m-4 themeClr"> No Data Found </h1>
-                        </div>
-                      </ng-template>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Editor Dashboard -->
-          <div *ngSwitchCase="'Editor'">
-            <div class="text-center">
-              <h2 class="text-center text-danger mb-5"> {{action.label}} Dashboard </h2>
-            </div>
-            <nav>
-              <div class="nav nav-tabs d-flex justify-content-center" id="nav-tab" role="tablist">
-                <!-- Manuscript Tab -->
-                <button class="dashboardButton me-5 active" id="Manuscript-all-tab" data-bs-toggle="tab"
+            <!-- ================= EDITOR DASHBOARD ================= -->
+            <div *ngSwitchCase="'Editor'">
+              <div class="d-flex justify-content-center flex-wrap gap-2 mb-4" role="tablist">
+                <button class="sub-tab-btn active" id="Manuscript-all-tab" data-bs-toggle="tab"
                   data-bs-target="#Manuscript-all" type="button" role="tab" aria-controls="Manuscript-all"
                   aria-selected="true">
-                  Manuscript Submitted
+                  <i class="bi bi-files me-1"></i> Manuscript Submitted
                 </button>
-                <!-- Reviewers Tab -->
-                <button class="dashboardButton ms-5" id="Reviewers-all-tab" data-bs-toggle="tab"
+                <button class="sub-tab-btn" id="Reviewers-all-tab" data-bs-toggle="tab"
                   data-bs-target="#Reviewers-tab" type="button" role="tab" aria-controls="Reviewers-tab"
                   aria-selected="false">
-                  Reviewers Remarks
+                  <i class="bi bi-chat-square-quote me-1"></i> Reviewers Remarks
                 </button>
               </div>
-            </nav>
 
-            <div class="tab-content mt-4" id="nav-tabContent">
-
-              <!-- Manuscript Tab Content (Initially Active) -->
-              <div class="tab-pane fade show active" id="Manuscript-all" role="tabpanel"
-                aria-labelledby="Manuscript-all-tab">
-                <div class="text-center">
-                  <h2 class="text-center text-danger mb-2"> Manuscript Details </h2>
-                </div>
-                <div class="container-fluid mb-5 p-4">
-                  <div class="row" *ngIf="EditorData.length > 0; else NoData">
-                    <div class="card shadow-sm">
-                      <div class="card-body p-0">
-                        <div class="table-responsive">
-                          <table class="table table-bordered table-striped align-middle">
-                            <thead class="table-light">
-                              <tr>
-                                <th *ngFor="let col of editorTableColumns" [ngClass]="col.cssClass">
-                                  {{ col.header }}
-                                </th>
-                              </tr>
-                            </thead>
-
-                            <tbody>
-                              <tr *ngFor="let row of paginatedEditorData">
-                                <td *ngFor="let col of editorTableColumns" [ngClass]="col.cssClass">
-
-                                  <ng-container *ngIf="getAssignmentInfo(row) as assignmentInfo">
-                                    <ng-container [ngSwitch]="col.type">
-
-                                      <span *ngSwitchCase="'data'">
-                                        {{ row[col.key] }}
+              <div class="tab-content" id="editorSubTabContent">
+                <!-- Manuscript Submitted -->
+                <div class="tab-pane fade show active" id="Manuscript-all" role="tabpanel"
+                  aria-labelledby="Manuscript-all-tab">
+                  <div class="content-card" *ngIf="EditorData.length > 0; else NoEdData">
+                    <div class="card-section-header d-flex justify-content-between align-items-center">
+                      <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-check me-2 text-brand"></i>Manuscript Details</h2>
+                      <span class="stat-pill">{{ EditorData.length }} submitted</span>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle dashboard-table mb-0">
+                        <thead>
+                          <tr>
+                            <th *ngFor="let col of editorTableColumns" [ngClass]="col.cssClass">
+                              {{ col.header }}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let row of paginatedEditorData">
+                            <td *ngFor="let col of editorTableColumns" [ngClass]="col.cssClass">
+                              <ng-container *ngIf="getAssignmentInfo(row) as assignmentInfo">
+                                <ng-container [ngSwitch]="col.type">
+                                  <span *ngSwitchCase="'data'">{{ row[col.key] }}</span>
+                                  <button *ngSwitchCase="'file'" class="btn btn-sm btn-brand-dark"
+                                    (click)="onSelectFileEditorX(row[col.key])">
+                                    <i class="bi bi-file-earmark-text me-1"></i> File
+                                  </button>
+                                  <ng-container *ngSwitchCase="'reviewerList'">
+                                    <div *ngIf="assignmentInfo.assigned; else pendingStatus">
+                                      <span class="badge-soft badge-soft-success mb-1">
+                                        Assigned ({{ assignmentInfo.displayList.length }})
                                       </span>
-
-                                      <ng-container *ngSwitchCase="'file'">
-                                        <button class="btn btn-dark btn-sm" (click)="onSelectFileEditorX(row[col.key])">
-                                          <i class="bi bi-file-earmark-text"></i> File
-                                        </button>
-                                      </ng-container>
-
-                                      <ng-container *ngSwitchCase="'reviewerList'">
-                                        <div *ngIf="assignmentInfo.assigned; else pendingStatus">
-                                          <span class="text-success fw-bold small d-block mb-1">Assigned ({{
-                                            assignmentInfo.displayList.length }})</span>
-                                          <ul class="list-unstyled mb-0 small text-start">
-                                            <li *ngFor="let reviewerEmail of assignmentInfo.displayList"
-                                              class="text-muted text-wrap">
-                                              {{ reviewerEmail }}
-                                            </li>
-                                          </ul>
-                                        </div>
-                                        <ng-template #pendingStatus>
-                                          <span class="text-danger fw-bold small">Pending</span>
-                                        </ng-template>
-                                      </ng-container>
-
-                                      <ng-container *ngSwitchCase="'action'">
-                                        <button class="btn btn-sm"
-                                          [ngClass]="{'btn-success': assignmentInfo.assigned, 'btn-primary': !assignmentInfo.assigned}"
-                                          (click)="onTakeActionChange(row)" data-bs-toggle="modal"
-                                          data-bs-target="#assignReviewerModal">
-                                          <i class="bi"
-                                            [ngClass]="{'bi-pencil-square me-2': assignmentInfo.assigned, 'bi-exclamation-circle me-2': !assignmentInfo.assigned}"></i>
-                                          {{ assignmentInfo.assigned ? 'Change' : 'Assign' }}
-                                        </button>
-                                      </ng-container>
-
-                                    </ng-container>
+                                      <ul class="list-unstyled mb-0 small text-muted">
+                                        <li *ngFor="let reviewerEmail of assignmentInfo.displayList">{{ reviewerEmail }}</li>
+                                      </ul>
+                                    </div>
+                                    <ng-template #pendingStatus>
+                                      <span class="badge-soft badge-soft-danger">Pending</span>
+                                    </ng-template>
                                   </ng-container>
-
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-
-                        </div>
-                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 p-3">
-                          <div class="d-flex align-items-center mb-3 mb-sm-0">
-                            <label for="pageSizeSelect" class="form-label me-2 mb-0 small">Items per page:</label>
-                            <select id="pageSizeSelect" class="form-select form-select-sm" [ngModel]="pageSizeEditor"
-                              (ngModelChange)="onPageSizeChange($event)" style="width: 75px;">
-                              <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
-                            </select>
-                          </div>
-
-                          <div class="pagination-controls text-center d-flex align-items-center">
-                            <button class="btn btn-sm btn-outline-secondary me-2" (click)="previousPageEditor()"
-                              [disabled]="currentPageEditor === 1">Previous</button>
-                            <span class="mx-2 small text-nowrap">Page **{{ currentPageEditor }}** of **{{
-                              totalPagesEditor
-                              }}**</span>
-                            <button class="btn btn-sm btn-outline-secondary" (click)="nextPageEditor()"
-                              [disabled]="currentPageEditor === totalPagesEditor">Next</button>
-                          </div>
-                        </div>
+                                  <button *ngSwitchCase="'action'" class="btn btn-sm"
+                                    [ngClass]="assignmentInfo.assigned ? 'btn-soft-success' : 'btn-brand'"
+                                    (click)="onTakeActionChange(row)" data-bs-toggle="modal"
+                                    data-bs-target="#assignReviewerModal">
+                                    <i class="bi me-1" [ngClass]="assignmentInfo.assigned ? 'bi-pencil-square' : 'bi-person-plus'"></i>
+                                    {{ assignmentInfo.assigned ? 'Change' : 'Assign' }}
+                                  </button>
+                                </ng-container>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="pagination-bar d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                      <div class="d-flex align-items-center gap-2">
+                        <label for="pageSizeSelect" class="form-label mb-0 small text-muted fw-semibold">Items per page:</label>
+                        <select id="pageSizeSelect" class="form-select form-select-sm page-size-select"
+                          [ngModel]="pageSizeEditor" (ngModelChange)="onPageSizeChange($event)">
+                          <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+                        </select>
+                      </div>
+                      <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageEditor()"
+                          [disabled]="currentPageEditor === 1">Previous</button>
+                        <span class="mx-2 small text-nowrap">
+                          Page <strong>{{ currentPageEditor }}</strong> of <strong>{{ totalPagesEditor }}</strong>
+                        </span>
+                        <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageEditor()"
+                          [disabled]="currentPageEditor === totalPagesEditor">Next</button>
                       </div>
                     </div>
                   </div>
-                  <ng-template #NoData>
-                    <div class="vh-50 d-flex align-items-center justify-content-center">
-                      <h1 class="fs-2 p-3 m-4 text-danger "> No Manuscript Found </h1>
+                  <ng-template #NoEdData>
+                    <div class="empty-state-card text-center">
+                      <div class="empty-icon mx-auto mb-3"><i class="bi bi-inbox"></i></div>
+                      <h2 class="h5 fw-bold text-dark mb-1">No Manuscript Found</h2>
                     </div>
                   </ng-template>
+                </div>
 
-                </div>
-                <!-- <div class="container-fluid">
-                  <div class="row" *ngIf="EditorData.length > 0; else NoData">
-                    <div class="col-md-12 stretch-card">
-                      <div class="card ">
-                        <div class="card-body ">
-              
-                          <div class="table-responsive">
-                            <table class="table table-bordered table-striped align-middle">
-                              <thead class="table-light">
-                                <tr>
-                                  <th *ngFor="let col of editorTableColumns">{{ col.header }}</th>
-                                </tr>
-                              </thead>
-              
-                              <tbody>
-                                <tr *ngFor="let row of paginatedEditorData">
-              
-                                  <td *ngFor="let col of editorTableColumns">
-              
-                                    <ng-container *ngIf="getReviewerStatus(row) as statusInfo">
-                                      <ng-container [ngSwitch]="col.type">
-              
-                                        <span *ngSwitchCase="'data'">
-                                          {{ row[col.key] }}
-                                        </span>
-              
-                                        <ng-container *ngSwitchCase="'file'">
-                                          <button class="btn btn-dark btn-sm" (click)="onSelectFileEditorX(row[col.key])">
-                                            <i class="bi bi-file-earmark-text"></i> 
-                                          </button>
-                                        </ng-container>
-              
-                                        <span *ngSwitchCase="'status'">
-                                          <span [class.text-success]="statusInfo.assigned" [class.text-danger]="!statusInfo.assigned"
-                                            class="fw-bold small wrap-email-text">
-                                            {{ statusInfo.display }}
-                                          </span>
-                                        </span>
-              
-                                        <ng-container *ngSwitchCase="'action'">
-                                          <button class="btn btn-sm"
-                                            [ngClass]="{'btn-success': statusInfo.assigned, 'btn-primary': !statusInfo.assigned}"
-                                            (click)="onTakeActionChange(row)" data-bs-toggle="modal"
-                                            data-bs-target="#assignReviewerModal">
-                                            <i class="bi"
-                                              [ngClass]="{'bi-pencil-square me-2': statusInfo.assigned, 'bi-exclamation-circle me-2': !statusInfo.assigned}"></i>
-                                            {{ statusInfo.assigned ? 'Change' : 'Assign' }}
-                                          </button>
-                                        </ng-container>
-              
-                                      </ng-container>
-                                    </ng-container>
-              
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-              
-                          </div>
-              
-                          <div class="pagination-controls text-center mt-3">
-                            <button class="btn btn-sm btn-outline-secondary me-2" (click)="previousPageEditor()"
-                              [disabled]="currentPageEditor === 1">Previous</button>
-                            <span class="mx-2">Page {{ currentPageEditor }} of {{ totalPagesEditor }}</span>
-                            <button class="btn btn-sm btn-outline-secondary" (click)="nextPageEditor()"
-                              [disabled]="currentPageEditor === totalPagesEditor">Next</button>
-                          </div>
-              
-                        </div>
-                      </div>
+                <!-- Reviewers Remarks Tab -->
+                <div class="tab-pane fade" id="Reviewers-tab" role="tabpanel" aria-labelledby="Reviewers-all-tab">
+                  <div class="content-card" *ngIf="ReviewerRemarksData.length > 0; else NoEdRemarks">
+                    <div class="card-section-header d-flex justify-content-between align-items-center">
+                      <h2 class="h6 fw-bold mb-0"><i class="bi bi-chat-square-quote me-2 text-brand"></i>All Review Remarks</h2>
+                      <span class="stat-pill">{{ ReviewerRemarksData.length }} remarks</span>
                     </div>
-                  </div>
-                  <ng-template #NoData>
-                    <div class="themeClr vh-50">
-                      <h1 class="fs-2 text-center p-3 m-4 text-danger "> No Manuscript Found </h1>
-                    </div>
-                  </ng-template>
-              
-                </div> -->
-              </div>
-              <!--  Reviewers Tab Content (Initially Hidden) -->
-              <div class="tab-pane fade" id="Reviewers-tab" role="tabpanel" aria-labelledby="Reviewers-all-tab">
-                <div class="text-center">
-                  <h2 class="text-center text-danger mb-2"> All Reviews Remarks </h2>
-                </div>
-                <div class="container-fluid table-bordered table-responsive">
-                  <div class="row">
-                    <div class="col-md-12 stretch-card">
-                      <div class="card accordionColor">
-                        <div class="card-body accordionColor" *ngIf="ReviewerRemarksData.length > 0; else NoData">
-                          <div class="table-responsive">
-                            <table class="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th *ngFor="let col of ReviewerRemarksdisplayedColumns">
-                                    {{ displayedReviewerRemarksColumnHeaders[col] }}
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr *ngFor="let row of paginatedReviewerRemarks">
-                                  <td *ngFor="let col of ReviewerRemarksdisplayedColumns">
-                                    <ng-container [ngSwitch]="col">
-                                      <button *ngSwitchCase="'fileUrl'" class="btn btn-dark btn-sm"
-                                        (click)="onSelectFileEditorX(row[col])">
-                                        <i class="bi bi-file-earmark-text"></i>
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle dashboard-table mb-0">
+                        <thead>
+                          <tr>
+                            <th *ngFor="let col of ReviewerRemarksdisplayedColumns">
+                              {{ displayedReviewerRemarksColumnHeaders[col] }}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let row of paginatedReviewerRemarks">
+                            <td *ngFor="let col of ReviewerRemarksdisplayedColumns">
+                              <ng-container [ngSwitch]="col">
+                                <button *ngSwitchCase="'fileUrl'" class="btn btn-sm btn-brand-dark"
+                                  (click)="onSelectFileEditorX(row[col])">
+                                  <i class="bi bi-file-earmark-text"></i>
+                                </button>
+                                <span *ngSwitchCase="'journalId'">
+                                  <ng-container *ngIf="row.isActionable !== undefined">
+                                    <div *ngIf="row.isActionable === null; else actionAppliedE" class="d-flex gap-1 justify-content-center">
+                                      <button class="btn btn-success btn-sm" (click)="ChangeApproveStatus(row)">
+                                        <i class="bi bi-check-circle"></i>
                                       </button>
-                                      <span *ngSwitchCase="'journalId'" class="col-md-6">
-                                        <ng-container *ngIf="row.isActionable !== undefined">
-                                          <div *ngIf="row.isActionable === null; else actionApplied">
-                                            <button class="btn btn-success btn-sm" (click)="ChangeApproveStatus(row)">
-                                              <i class="bi bi-check-circle"></i>
-                                            </button>
-                                            <button class="btn btn-danger btn-sm" (click)="DisapproveStatus(row)">
-                                              <i class="bi bi-x-circle"></i>
-                                            </button>
-                                          </div>
-                                          <ng-template #actionApplied>
-                                            <span class="text-danger "> <i class="bi bi-x-circle  "><br /></i></span>
-                                          </ng-template>
-                                        </ng-container>
-                                      </span>
-
-
-                                      <span *ngSwitchCase="'isApproved'">
-                                        <span [ngClass]="row[col] === '1' ? 'text-success' : 'text-danger'">
-                                          {{ row[col] === '1' ? 'Approved' : 'Not Approved' }}
-                                        </span>{{row[col]}}
-                                      </span>
-                                      <span *ngSwitchCase="'newInformationRating'">
-                                        {{ row[col] !== null ? row[col] : 'N/A' }}
-                                      </span>
-                                      <span *ngSwitchCase="'approvalStatus'">
-                                        <span [ngClass]="{
-                                                                      'text-warning': row.isActionable == null,
-                                                                      'text-success': row.isActionable == 1,
-                                                                      'text-danger': row.isActionable == 0
-                                                                    }">
-                                          {{ row.isActionable == null ? 'Pending' : row.isActionable == 1 ? 'Approved'
-                                          :
-                                          'Rejected' }}
-                                        </span>
-                                      </span>
-                                      <span *ngSwitchDefault>{{ row[col] }}</span>
-                                    </ng-container>
-                                  </td>
-
-                                </tr>
-                              </tbody>
-                            </table>
-
-
-                            <div class="pagination-controls">
-                              <button (click)="previousPageReviewerRemarks()"
-                                [disabled]="currentPageReviewerRemarks === 1">Previous</button>
-                              <span> Page {{ currentPageReviewerRemarks }} of {{ totalPagesReviewerRemarks }} </span>
-                              <button (click)="nextPageReviewerRemarks()"
-                                [disabled]="currentPageReviewerRemarks >= totalPagesReviewerRemarks">Next</button>
-                            </div>
-                          </div>
-                        </div>
-                        <ng-template #NoData>
-                          <div class="themeClr">
-                            <h1 class="fs-2 text-center vh-50 p-3 m-4"> No Data Found </h1>
-                          </div>
-                        </ng-template>
+                                      <button class="btn btn-danger btn-sm" (click)="DisapproveStatus(row)">
+                                        <i class="bi bi-x-circle"></i>
+                                      </button>
+                                    </div>
+                                    <ng-template #actionAppliedE>
+                                      <span class="badge-soft badge-soft-muted">Action Applied</span>
+                                    </ng-template>
+                                  </ng-container>
+                                </span>
+                                <span *ngSwitchCase="'isApproved'">
+                                  <span class="badge-soft" [ngClass]="row[col] === '1' ? 'badge-soft-success' : 'badge-soft-danger'">
+                                    {{ row[col] === '1' ? 'Approved' : 'Not Approved' }}
+                                  </span>
+                                </span>
+                                <span *ngSwitchCase="'newInformationRating'">
+                                  {{ row[col] !== null ? row[col] : 'N/A' }}
+                                </span>
+                                <span *ngSwitchCase="'approvalStatus'">
+                                  <span class="badge-soft" [ngClass]="{
+                                    'badge-soft-warning': row.isActionable == null,
+                                    'badge-soft-success': row.isActionable == 1,
+                                    'badge-soft-danger': row.isActionable == 0
+                                  }">
+                                    {{ row.isActionable == null ? 'Pending' : row.isActionable == 1 ? 'Approved' : 'Rejected' }}
+                                  </span>
+                                </span>
+                                <span *ngSwitchDefault>{{ row[col] }}</span>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+                      <span class="small text-muted">
+                        Page <strong>{{ currentPageReviewerRemarks }}</strong> of <strong>{{ totalPagesReviewerRemarks }}</strong>
+                      </span>
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary px-3" (click)="previousPageReviewerRemarks()"
+                          [disabled]="currentPageReviewerRemarks === 1">Previous</button>
+                        <button class="btn btn-sm btn-outline-secondary px-3" (click)="nextPageReviewerRemarks()"
+                          [disabled]="currentPageReviewerRemarks >= totalPagesReviewerRemarks">Next</button>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-
-          <!-- Publisher Dashboard -->
-          <div *ngSwitchCase="'Publisher'">
-            <div class="text-center">
-              <h2 class="text-center text-danger mb-5"> {{action.label}} Dashboard </h2>
-            </div>
-            <div class="container-fluid table-bordered table-responsive">
-              <div class="row justify-content-center">
-                <div class="col-md-12">
-                  <div class="card accordionColor text-center p-4">
-                    <div class="row">
-                      <div class="col-12">
-                        <h2 class="text-dark m-0 ">
-                          <!-- Publisher-specific tools and settings. Manage publication scheduling and final release. -->
-                          Forbidden Access
-                        </h2>
-                      </div>
+                  <ng-template #NoEdRemarks>
+                    <div class="empty-state-card text-center">
+                      <div class="empty-icon mx-auto mb-3"><i class="bi bi-chat-left-dots"></i></div>
+                      <h2 class="h5 fw-bold text-dark mb-1">No Data Found</h2>
                     </div>
-                    <div class="row mt-3">
-                      <div class="col-12">
-                        <button class="btn btn-dark" disabled>Publish Article</button>
-                      </div>
-                    </div>
-                  </div>
+                  </ng-template>
                 </div>
               </div>
             </div>
 
-          </div>
-
-          <!-- Default Dashboard (For any unknown role) -->
-          <div *ngSwitchDefault>
-            <div class="text-center">
-              <h2 class="text-center text-danger mb-5"> Invalid Section </h2>
-            </div>
-            <div class="container-fluid table-bordered table-responsive ">
-              <div class="row">
-                <div class="col-md-12 stretch-card">
-                  <div class="card accordionColor ">
-                    <div class="card">
-                      <div class="card-body">
-
-                        <label class="col-md-12 form-label text-danger text-center fs-4 ">
-                          Access Denied
-                        </label>
-                      </div>
-                      <div class="row d-flex justify-content-center">
-                        <label class="col-md-12 form-label " style="font-weight: 700;">
-                          <p class="text-center">You don't have access to this Dashboard.</p>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <!-- ================= PUBLISHER DASHBOARD ================= -->
+            <div *ngSwitchCase="'Publisher'">
+              <div class="empty-state-card text-center">
+                <div class="empty-icon mx-auto mb-3"><i class="bi bi-shield-lock"></i></div>
+                <h2 class="h5 fw-bold text-dark mb-2">Forbidden Access</h2>
+                <p class="text-muted mb-3">Publisher-specific scheduling tools are managed from the Publisher Dashboard.</p>
+                <button class="btn btn-secondary" disabled>Publish Article</button>
               </div>
             </div>
 
-          </div>
+            <!-- ================= DEFAULT / INVALID ================= -->
+            <div *ngSwitchDefault>
+              <div class="empty-state-card text-center">
+                <div class="empty-icon mx-auto mb-3"><i class="bi bi-exclamation-octagon"></i></div>
+                <h2 class="h5 fw-bold text-danger mb-1">Access Denied</h2>
+                <p class="text-muted mb-0">You don't have access to this Dashboard.</p>
+              </div>
+            </div>
 
-        </ng-container>
-
-      </div>
-    </div>
-  </div>
-</ng-template>
-<ng-template #loginFailed>
-  <div class="vh-100 text-center " *ngIf="isLoginFailed">
-    <h3 class="text-center fs-2 m-5 text-warn pt-5 "> Login Failed . </h3>
-    <div class="row mt-4 mb-4">
-      <div class="col-sm-12 text-center">
-        <div class="mb-3 p-4">
-          <Label class="form-label fs-4 text-warn ">Forbidden Access!.</Label>
+          </ng-container>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </ng-template>
 
-<!-- Working logic for 3 internal user or one external user  -->
+<ng-template #loginFailed>
+  <section class="sm-page py-5 px-3" *ngIf="isLoginFailed">
+    <div class="container" style="max-width: 560px;">
+      <div class="error-card text-center">
+        <div class="error-icon mx-auto mb-3"><i class="bi bi-shield-exclamation"></i></div>
+        <h3 class="h4 fw-bold text-danger mb-2">Login Failed</h3>
+        <p class="text-muted mb-0">Forbidden Access! Please sign in again.</p>
+      </div>
+    </div>
+  </section>
+</ng-template>
 
+<!-- Assign Reviewer Modal -->
 <div class="modal fade" id="assignReviewerModal" tabindex="-1" aria-labelledby="assignReviewerModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="assignReviewerModalLabel">Assign Reviewer</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="assignReviewerModalLabel">
+          <i class="bi bi-person-plus-fill me-2"></i> Assign Reviewer
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form (ngSubmit)="assignReviewer()">
-
           <div class="mb-3">
-            <label class="form-label">Journal :</label>
-            <input type="text" class="form-control" [ngModel]="currentJournalTitle" name="JournalTitless" readonly />
+            <label class="form-label fw-semibold">Journal</label>
+            <input type="text" class="form-control bg-light" [ngModel]="currentJournalTitle" name="JournalTitless" readonly />
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-bold">Select Reviewer Type:</label>
-            <div class="d-flex gap-4">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="reviewerType" id="internalRadio" value="internal"
-                  [(ngModel)]="reviewerType">
-                <label class="form-check-label" for="internalRadio">Internal User</label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="reviewerType" id="externalRadio" value="external"
-                  [(ngModel)]="reviewerType">
-                <label class="form-check-label" for="externalRadio">External User</label>
-              </div>
+            <label class="form-label fw-semibold d-block">Select Reviewer Type</label>
+            <div class="d-flex flex-wrap gap-3">
+              <label class="type-option" [class.active]="reviewerType === 'internal'" for="internalRadio">
+                <input class="form-check-input me-2" type="radio" name="reviewerType" id="internalRadio"
+                  value="internal" [(ngModel)]="reviewerType">
+                Internal User
+              </label>
+              <label class="type-option" [class.active]="reviewerType === 'external'" for="externalRadio">
+                <input class="form-check-input me-2" type="radio" name="reviewerType" id="externalRadio"
+                  value="external" [(ngModel)]="reviewerType">
+                External User
+              </label>
             </div>
           </div>
 
           <hr>
 
           <div *ngIf="reviewerType === 'internal'">
-            <label class="form-label">Select Internal Reviewer (Max {{ MAX_INTERNAL_REVIEWERS }}):</label>
+            <label class="form-label fw-semibold">Select Internal Reviewer (Max {{ MAX_INTERNAL_REVIEWERS }})</label>
             <div class="input-group mb-3">
-              <select id="internalReviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId"
-                name="internalReviewerId">
+              <select id="internalReviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId" name="internalReviewerId">
                 <option value="" disabled>Select Reviewer</option>
                 <option *ngFor="let reviewer of internalReviewerList" [value]="reviewer.emailId">
                   {{ reviewer.candidateName }} ({{ reviewer.emailId }})
                 </option>
               </select>
-              <button type="button" class="btn btn-outline-primary"
+              <button type="button" class="btn btn-brand"
                 [disabled]="internalReviewersList.length >= MAX_INTERNAL_REVIEWERS" (click)="addReviewerFromDropdown()">
-                <i class="bi bi-plus-circle"></i> Add
+                <i class="bi bi-plus-circle me-1"></i> Add
               </button>
             </div>
-
-            <div *ngIf="internalReviewersList.length > 0">
-              <table class="table table-sm table-striped">
-                <thead>
+            <div *ngIf="internalReviewersList.length > 0" class="table-responsive rounded border">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
                   <tr>
                     <th>Name</th>
                     <th>Email</th>
-                    <th>Action</th>
+                    <th class="text-center" style="width: 80px;">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let reviewer of internalReviewersList; let i = index">
-                    <td>{{ reviewer.candidateName }}</td>
-                    <td>{{ reviewer.emailId }}</td>
-                    <td>
-                      <button type="button" class="btn btn-sm btn-danger" (click)="removeInternalReviewer(i)">
+                    <td class="fw-semibold">{{ reviewer.candidateName }}</td>
+                    <td class="small text-muted">{{ reviewer.emailId }}</td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-sm btn-soft-danger" (click)="removeInternalReviewer(i)">
                         <i class="bi bi-trash"></i>
                       </button>
                     </td>
@@ -944,73 +691,67 @@
           </div>
 
           <div *ngIf="reviewerType === 'external'">
-            <label class="form-label">External Reviewer Details (Max {{ MAX_EXTERNAL_REVIEWERS }}):</label>
-
+            <label class="form-label fw-semibold">External Reviewer Details (Max {{ MAX_EXTERNAL_REVIEWERS }})</label>
             <div class="input-group mb-3">
-              <select id="externalReviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId"
-                name="externalReviewerId">
+              <select id="externalReviewerDropdown" class="form-select" [(ngModel)]="selectedReviewerId" name="externalReviewerId">
                 <option value="" disabled>Select Existing Reviewer</option>
                 <option *ngFor="let reviewer of externalReviewerList" [value]="reviewer.emailId">
                   {{ reviewer.candidateName }} ({{ reviewer.emailId }})
                 </option>
               </select>
-              <button type="button" class="btn btn-outline-primary"
+              <button type="button" class="btn btn-brand"
                 [disabled]="externalReviewersList.length >= MAX_EXTERNAL_REVIEWERS" (click)="addReviewerFromDropdown()">
-                <i class="bi bi-plus-circle"></i> Add
+                <i class="bi bi-plus-circle me-1"></i> Add
               </button>
             </div>
 
             <div class="mb-3 text-end">
-              <button type="button" class="btn btn-warning btn-sm" (click)="toggleNewExternalReviewerForm()"
+              <button type="button" class="btn btn-outline-brand btn-sm" (click)="toggleNewExternalReviewerForm()"
                 [disabled]="externalReviewersList.length >= MAX_EXTERNAL_REVIEWERS">
                 Did not find reviewer in list, Add New
               </button>
             </div>
 
-            <div *ngIf="showNewExternalReviewerForm" class="card p-3 mb-3 border-primary">
-              <h6 class="card-title text-primary">Add New External Reviewer Account (Requires Page Reload)</h6>
+            <div *ngIf="showNewExternalReviewerForm" class="new-ext-card p-3 mb-3">
+              <h6 class="fw-bold mb-3 small">Add New External Reviewer Account (Requires Page Reload)</h6>
               <div class="row g-2 align-items-end">
                 <div class="col-md-4">
-                  <label class="form-label">Name</label>
-                  <input type="text" class="form-control" placeholder="Name" [(ngModel)]="tempExternalUser.name"
-                    name="extName">
+                  <label class="form-label small fw-semibold">Name</label>
+                  <input type="text" class="form-control" placeholder="Name" [(ngModel)]="tempExternalUser.name" name="extName">
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">Email</label>
-                  <input type="email" class="form-control" placeholder="Email" [(ngModel)]="tempExternalUser.email"
-                    name="extEmail">
+                  <label class="form-label small fw-semibold">Email</label>
+                  <input type="email" class="form-control" placeholder="Email" [(ngModel)]="tempExternalUser.email" name="extEmail">
                 </div>
-                <div class="col-md-3">
-                  <label class="form-label">Contact No</label>
-                  <input type="text" class="form-control" placeholder="Contact No"
-                    [(ngModel)]="tempExternalUser.contact" name="extContact">
+                <div class="col-md-2">
+                  <label class="form-label small fw-semibold">Contact No</label>
+                  <input type="text" class="form-control" placeholder="Contact No" [(ngModel)]="tempExternalUser.contact" name="extContact">
                 </div>
-                <div class="col-md-1">
-                  <button type="button" class="btn btn-success w-100" (click)="addNewExternalReviewerFromForm()">
-                    <i class="bi bi-check"></i> Save
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-brand w-100" (click)="addNewExternalReviewerFromForm()">
+                    <i class="bi bi-check-lg"></i> Save
                   </button>
                 </div>
               </div>
             </div>
 
-
-            <div *ngIf="externalReviewersList.length > 0">
-              <table class="table table-sm table-striped mt-3">
-                <thead>
+            <div *ngIf="externalReviewersList.length > 0" class="table-responsive rounded border mt-3">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
                   <tr>
                     <th>Name</th>
                     <th>Email</th>
                     <th>Contact</th>
-                    <th>Action</th>
+                    <th class="text-center" style="width: 80px;">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let ext of externalReviewersList; let i = index">
-                    <td>{{ ext.name }}</td>
-                    <td>{{ ext.email }}</td>
-                    <td>{{ ext.contact }}</td>
-                    <td>
-                      <button type="button" class="btn btn-sm btn-danger" (click)="removeExternalReviewer(i)">
+                    <td class="fw-semibold">{{ ext.name }}</td>
+                    <td class="small text-muted">{{ ext.email }}</td>
+                    <td class="small">{{ ext.contact }}</td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-sm btn-soft-danger" (click)="removeExternalReviewer(i)">
                         <i class="bi bi-trash"></i>
                       </button>
                     </td>
@@ -1020,118 +761,108 @@
             </div>
           </div>
 
-          <div class="modal-footer mt-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success"
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-brand px-4"
               [disabled]="(reviewerType === 'internal' && internalReviewersList.length === 0) || (reviewerType === 'external' && externalReviewersList.length === 0)">
               Assign Reviewers
             </button>
           </div>
         </form>
-
       </div>
     </div>
   </div>
 </div>
 
-
-<!-- submitReviewerForm Reviewers Modal -->
+<!-- Reviewer Evaluation Modal -->
 <div class="modal fade" id="ReviewerModal" tabindex="-1" aria-labelledby="ReviewerModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-centered">
-    <div class="modal-content custom-modal">
-      <div class="modal-header">
-        <h5 class="modal-title" id="ReviewerModalLabel">Reviewer Form</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="ReviewerModalLabel">
+          <i class="bi bi-clipboard2-check me-2"></i> Reviewer Form
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body p-4">
         <form (ngSubmit)="submitReviewerForm()">
-          <!-- Reviewer Recommendation Term Dropdown -->
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label for="recommendation" class="form-label ">Reviewer Term</label>
-              <select class="form-select" [(ngModel)]="reviewForm.recommendation" name="recommendation" required>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="recommendation" class="form-label fw-semibold">Reviewer Term</label>
+              <select class="form-select" id="recommendation" [(ngModel)]="reviewForm.recommendation" name="recommendation" required>
                 <option value="" disabled selected>Select Term</option>
                 <option value="Minor Revisions">Minor Revisions</option>
                 <option value="Major Revisions">Major Revisions</option>
               </select>
             </div>
-
-            <div class="col-md-4 mb-3">
-              <label for="rating" class="form-label ">Manuscript Rating (1-10)</label>
-              <input type="number" class="form-control form-control-sm" id="rating" min="1" max="10"
+            <div class="col-md-4">
+              <label for="rating" class="form-label fw-semibold">Manuscript Rating (1-10)</label>
+              <input type="number" class="form-control" id="rating" min="1" max="10"
                 [(ngModel)]="reviewForm.rating" name="rating" required #ratingRef="ngModel" />
-              <div class="text-danger " *ngIf="ratingRef.invalid && (ratingRef.touched || ratingRef.dirty)">
+              <div class="invalid-msg mt-1" *ngIf="ratingRef.invalid && (ratingRef.touched || ratingRef.dirty)">
                 Rating is required.
               </div>
             </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Transfer Authorization Response:</label>
-              <select class="form-select form-select-sm" id="transferAuthorization"
-                [(ngModel)]="reviewForm.transferAuthorization" name="transferAuthorization" required
-                #transferAuthorizationRef="ngModel">
+            <div class="col-md-4">
+              <label for="transferAuthorization" class="form-label fw-semibold">Transfer Authorization Response</label>
+              <select class="form-select" id="transferAuthorization" [(ngModel)]="reviewForm.transferAuthorization"
+                name="transferAuthorization" required #transferAuthorizationRef="ngModel">
                 <option value="" disabled selected>Select authorization</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
-              <div class="text-danger small"
+              <div class="invalid-msg mt-1"
                 *ngIf="transferAuthorizationRef.invalid && (transferAuthorizationRef.touched || transferAuthorizationRef.dirty)">
                 Transfer Authorization is required.
               </div>
             </div>
           </div>
-          <!--  Feedback form   -->
-          <!-- <div class="row">
-            
-          </div> -->
 
-          <!-- Reviewer Questions -->
-          <div class="row">
-            <div class="col-md-4 mb-3" *ngFor="let question of reviewForm.questions; let i = index">
-              <label [for]="'question' + i" class="form-label  mb-2">{{ question.text }}</label>
-
-              <select class="form-select form-select-sm" [id]="'question' + i" [(ngModel)]="question.answer"
-                [name]="'question' + i" required #questionRef="ngModel">
-                <option value="" disabled selected>Select</option>
-                <option *ngFor="let option of question.options" [value]="option">{{ option }}</option>
-              </select>
-              <div class="text-danger small" *ngIf="questionRef.invalid && (questionRef.touched || questionRef.dirty)">
-                Answer is required.
+          <div class="row g-3 mb-4">
+            <div class="col-md-4" *ngFor="let question of reviewForm.questions; let i = index">
+              <div class="question-card h-100">
+                <label [for]="'question' + i" class="form-label fw-semibold small mb-2">{{ question.text }}</label>
+                <select class="form-select form-select-sm" [id]="'question' + i" [(ngModel)]="question.answer"
+                  [name]="'question' + i" required #questionRef="ngModel">
+                  <option value="" disabled selected>Select</option>
+                  <option *ngFor="let option of question.options" [value]="option">{{ option }}</option>
+                </select>
+                <div class="invalid-msg mt-1" *ngIf="questionRef.invalid && (questionRef.touched || questionRef.dirty)">
+                  Answer is required.
+                </div>
               </div>
             </div>
           </div>
-          <div class="card mb-2">
-            <div class="card-header bg-light py-1 px-2">
-              <h6 class="mb-0 fs-6">Final Decision</h6>
+
+          <div class="content-card">
+            <div class="card-section-header">
+              <h6 class="mb-0 fw-bold"><i class="bi bi-check2-square me-2 text-brand"></i>Final Decision</h6>
             </div>
-            <div class="card-body p-1">
+            <div class="p-3">
               <div class="row g-3">
-                <div class="col-md-4 mt-5">
-                  <label class="form-label">Comments to Author:</label>
-                  <textarea class="form-control form-control-sm" id="commentsToAuthor"
-                    [(ngModel)]="reviewForm.commentsToAuthor" name="commentsToAuthor" required minlength="50"
-                    #commentsToAuthorRef="ngModel" rows="5"></textarea>
-                  <div class="text-danger small"
+                <div class="col-md-4">
+                  <label for="commentsToAuthor" class="form-label fw-semibold">Comments to Author</label>
+                  <textarea class="form-control" id="commentsToAuthor" [(ngModel)]="reviewForm.commentsToAuthor"
+                    name="commentsToAuthor" required minlength="50" #commentsToAuthorRef="ngModel" rows="5"></textarea>
+                  <div class="invalid-msg mt-1"
                     *ngIf="commentsToAuthorRef.invalid && (commentsToAuthorRef.touched || commentsToAuthorRef.dirty)">
                     <div *ngIf="commentsToAuthorRef.errors?.['required']">Comments are required.</div>
                     <div *ngIf="commentsToAuthorRef.errors?.['minlength']">Minimum 50 characters required.</div>
                   </div>
                 </div>
-                <div class="col-md-3 mt-5">
-                  <label class="form-label">Comments to Editor:</label>
-
-                  <textarea class="form-control form-control-sm" id="commentsToEditor"
-                    [(ngModel)]="reviewForm.commentsToEditor" name="commentsToEditor" required minlength="50"
-                    #commentsToEditorRef="ngModel" rows="5"></textarea>
-                  <div class="text-danger small"
+                <div class="col-md-4">
+                  <label for="commentsToEditor" class="form-label fw-semibold">Comments to Editor</label>
+                  <textarea class="form-control" id="commentsToEditor" [(ngModel)]="reviewForm.commentsToEditor"
+                    name="commentsToEditor" required minlength="50" #commentsToEditorRef="ngModel" rows="5"></textarea>
+                  <div class="invalid-msg mt-1"
                     *ngIf="commentsToEditorRef.invalid && (commentsToEditorRef.touched || commentsToEditorRef.dirty)">
                     <div *ngIf="commentsToEditorRef.errors?.['required']">Comments are required.</div>
                     <div *ngIf="commentsToEditorRef.errors?.['minlength']">Minimum 50 characters required.</div>
                   </div>
                 </div>
-                <div class="col-md-4 mt-5">
-                  <label for="approvalAction" class="form-label">Decision</label>
-
-                  <select class="form-select form-select-sm" id="approvalAction" [(ngModel)]="reviewForm.approvalAction"
+                <div class="col-md-4">
+                  <label for="approvalAction" class="form-label fw-semibold">Decision</label>
+                  <select class="form-select" id="approvalAction" [(ngModel)]="reviewForm.approvalAction"
                     name="approvalAction" required #approvalActionRef="ngModel">
                     <option value="" disabled selected>Select decision</option>
                     <option value="Accept with minor corrections">Accept with minor corrections</option>
@@ -1139,9 +870,7 @@
                     <option value="Accept in the current form">Accept in the current form</option>
                     <option value="Editing requires">Editing requires</option>
                   </select>
-
-
-                  <div class="text-danger small"
+                  <div class="invalid-msg mt-1"
                     *ngIf="approvalActionRef.invalid && (approvalActionRef.touched || approvalActionRef.dirty)">
                     Approval Action is required.
                   </div>
@@ -1150,12 +879,10 @@
             </div>
           </div>
 
-
-          <div class="modal-footer py-1 px-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm"
-              [disabled]="this.reviewForm.commentsToAuthor.length < 5">
-              <i class="bi bi-send-fill me-1"></i>Submit
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-brand px-4" [disabled]="this.reviewForm.commentsToAuthor.length < 5">
+              <i class="bi bi-send-fill me-1"></i> Submit
             </button>
           </div>
         </form>

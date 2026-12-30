@@ -259,6 +259,34 @@ const routes: Routes = [
           ),
       },
       {
+        path: ':Id/:name/UserDashboard/AuthorSubmit',
+        loadChildren: () =>
+          import('./views/pages/UserDashboard/Author-Submit-Manuscript/author-submit-manuscript.module').then(
+            (m) => m.UserAuthorSubmitModule,
+          ),
+      },
+      {
+        path: ':Id/:name/UserDashboard/EditorManuscripts',
+        loadChildren: () =>
+          import('./views/pages/UserDashboard/Editor-Manage-Manuscripts/editor-manage-manuscripts.module').then(
+            (m) => m.UserEditorManuscriptsModule,
+          ),
+      },
+      {
+        path: ':Id/:name/UserDashboard/EditorRemarks',
+        loadChildren: () =>
+          import('./views/pages/UserDashboard/Editor-Reviewers-Remarks/editor-reviewers-remarks.module').then(
+            (m) => m.UserEditorRemarksModule,
+          ),
+      },
+      {
+        path: ':Id/:name/UserDashboard/ReviewerManuscripts',
+        loadChildren: () =>
+          import('./views/pages/UserDashboard/Reviewer-Manuscripts/reviewer-manuscripts.module').then(
+            (m) => m.UserReviewerManuscriptsModule,
+          ),
+      },
+      {
         path: ':Id/:name/MyManuScript',
         component: ManuScriptReportComponent,
         // component:SubmitManuScriptComponentModule
@@ -368,6 +396,20 @@ const routes: Routes = [
         loadChildren: () =>
           import('./views/pages/Journal-Editors-AdminDashboard/Crud-Editor-Details/editor-crud.module').then(
             (m) => m.EditorCrudModule,
+          ),
+      },
+      {
+        path: 'EditorReviewManuscripts',
+        loadChildren: () =>
+          import('./views/pages/Journal-Editors-AdminDashboard/Review-MyManuscript-Details/Review-MyManuscript-Details.module').then(
+            (m) => m.ReviewMyManuscriptDetailsModule,
+          ),
+      },
+      {
+        path: 'EditorReviewRemarks',
+        loadChildren: () =>
+          import('./views/pages/Journal-Editors-AdminDashboard/Review-MyRemarks-Details/Review-MyRemarks-Details.module').then(
+            (m) => m.ReviewMyRemarksDetailsModule,
           ),
       },
 

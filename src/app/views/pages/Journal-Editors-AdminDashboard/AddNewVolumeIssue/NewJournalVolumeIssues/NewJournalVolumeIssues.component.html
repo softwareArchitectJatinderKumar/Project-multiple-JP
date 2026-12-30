@@ -98,6 +98,18 @@
           </div>
 
           <div class="row g-3">
+              <!-- Publication Title -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">
+                Publication Title <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title"
+                [ngClass]="{'is-invalid': form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)}">
+              <div *ngIf="form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)"
+                class="invalid-msg mt-1">
+                Please enter a valid Issue Title.
+              </div>
+            </div>
             <!-- Authors -->
             <div class="col-12">
               <label class="form-label fw-semibold">
@@ -161,18 +173,7 @@
               </div>
             </div>
 
-            <!-- Publication Title -->
-            <div class="col-12">
-              <label class="form-label fw-semibold">
-                Publication Title <span class="text-danger">*</span>
-              </label>
-              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title"
-                [ngClass]="{'is-invalid': form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)}">
-              <div *ngIf="form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)"
-                class="invalid-msg mt-1">
-                Please enter a valid Issue Title.
-              </div>
-            </div>
+
 
             <!-- Issue Description -->
             <div class="col-12">

@@ -603,7 +603,8 @@ export class LpujournalbookService {
       .set('Accept', '*/*');
     return this.http.post(
       // LOCAL_API_URL + 'api/LpuJournal/AddNewJournalIssueData', NewIssueData, { headers }
-      'https://localhost:44362/api/LpuJournal/AddNewJournalIssueData',
+      LOCAL_API_URL + 'api/LpuJournal/AddNewJournalIssueData',
+      // 'https://localhost:44362/api/LpuJournal/AddNewJournalIssueData',
       NewIssueData,
       { headers },
     );

@@ -1,12 +1,28 @@
-
 import { DatePipe } from '@angular/common';
 import * as XLSX from 'xlsx';
 import * as mammoth from 'mammoth';
 import * as JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
-import { AbstractControl, FormControl, FormGroup, NgForm, UntypedFormGroup, ValidatorFn } from '@angular/forms';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  NgForm,
+  UntypedFormGroup,
+  ValidatorFn,
+} from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Inject,
+  Input,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from 'src/app/_services/auth.service';
@@ -46,12 +62,12 @@ interface Manuscript {
 
 // NEW DYNAMIC COLUMN INTERFACE
 interface TableColumn {
-    // NOTE: 'reviewerStatus' key is used to map to the 'reviewerAssigned' field on the Manuscript object
-    key: keyof Manuscript | 'reviewerStatus' | 'action'; 
-    header: string;
-    // Changed type from 'status' to 'reviewerList' to reflect the actual content
-    type: 'data' | 'file' | 'reviewerList' | 'action'; 
-    cssClass?: string; 
+  // NOTE: 'reviewerStatus' key is used to map to the 'reviewerAssigned' field on the Manuscript object
+  key: keyof Manuscript | 'reviewerStatus' | 'action';
+  header: string;
+  // Changed type from 'status' to 'reviewerList' to reflect the actual content
+  type: 'data' | 'file' | 'reviewerList' | 'action';
+  cssClass?: string;
 }
 // ------------------------------------
 
@@ -59,47 +75,44 @@ interface TableColumn {
   selector: 'app-submitManuScript-page',
   templateUrl: './submitManuScript.component.html',
   standalone: false,
-  styleUrls: ['./submitManuScript.component.scss']
+  styleUrls: ['./submitManuScript.component.scss'],
 })
 export class SubmitManuScriptComponent implements OnInit {
-
   // added on 12-Feb-26
 
-//https://files.lpu.in/umsweb/Journal/
-    // onSelectFileEditorX(fileUrl: string): void {
-    //       Swal.fire({ title: 'Downloading...', didOpen: () => { Swal.showLoading(null); }});
-      
-    //       this.journalWebApiService.downloadMOUFile(this.SERVER_URL+fileUrl).subscribe({
-    //         next: (blob: Blob) => {
-    //           const downloadUrl = window.URL.createObjectURL(blob);
-    //           const link = document.createElement('a');
-    //           link.href = downloadUrl;
-      
-    //           const fileName = fileUrl.split('/').pop() || fileUrl;
-    //           link.download = fileName;
-      
-    //           document.body.appendChild(link);
-    //           link.click();
-    //           document.body.removeChild(link);
-    //           window.URL.revokeObjectURL(downloadUrl);
-      
-    //           Swal.close();
-    //         },
-    //         error: async (err) => {
-    //           Swal.close();
-    //           if (err.error instanceof Blob) {
-    //             const errorMsg = JSON.parse(await err.error.text());
-    //             Swal.fire('Error', errorMsg.message || 'Download failed', 'error');
-    //           } else {
-    //             Swal.fire('Error', 'Could not connect to the server', 'error');
-    //           }
-    //         }
-    //       });
-    //     }
-     
-        // ended logic for 12-feb-26
+  //https://files.lpu.in/umsweb/Journal/
+  // onSelectFileEditorX(fileUrl: string): void {
+  //       Swal.fire({ title: 'Downloading...', didOpen: () => { Swal.showLoading(null); }});
 
+  //       this.journalWebApiService.downloadMOUFile(this.SERVER_URL+fileUrl).subscribe({
+  //         next: (blob: Blob) => {
+  //           const downloadUrl = window.URL.createObjectURL(blob);
+  //           const link = document.createElement('a');
+  //           link.href = downloadUrl;
 
+  //           const fileName = fileUrl.split('/').pop() || fileUrl;
+  //           link.download = fileName;
+
+  //           document.body.appendChild(link);
+  //           link.click();
+  //           document.body.removeChild(link);
+  //           window.URL.revokeObjectURL(downloadUrl);
+
+  //           Swal.close();
+  //         },
+  //         error: async (err) => {
+  //           Swal.close();
+  //           if (err.error instanceof Blob) {
+  //             const errorMsg = JSON.parse(await err.error.text());
+  //             Swal.fire('Error', errorMsg.message || 'Download failed', 'error');
+  //           } else {
+  //             Swal.fire('Error', 'Could not connect to the server', 'error');
+  //           }
+  //         }
+  //       });
+  //     }
+
+  // ended logic for 12-feb-26
 
   onSelectFileEditorX(fileUrl: string): void {
     if (fileUrl) {
@@ -109,21 +122,49 @@ export class SubmitManuScriptComponent implements OnInit {
 
   @ViewChild('reviewerForm') reviewerForm: NgForm | undefined;
 
-  emailId: any = ''; candidateName: any; supervisorName: any; mobileNumber: any; instituteName: any;
-  departmentName: any; idProofType: any = 'select'; idProofNumber: any; address: any; password: any; confirmPassword: any;
+  emailId: any = '';
+  candidateName: any;
+  supervisorName: any;
+  mobileNumber: any;
+  instituteName: any;
+  departmentName: any;
+  idProofType: any = 'select';
+  idProofNumber: any;
+  address: any;
+  password: any;
+  confirmPassword: any;
   userRole: any = 'select';
-  cifUserForm!: FormGroup; isForm1Submitted: boolean = false; IdProofFileName: string | null = null; IdProofFile: string | null = null;
-  sessionData: any[] = []; BookId: any; data: any[] = []; bookData: any; JournalDetails: any; detailsArray: any;
-  fileStatus: boolean = false; fileName: any; errorMessage: any; isLoginFailed: boolean = false; FileData: any; array: any[] = [];
-  fileData: File | null = null; JournalId: any = ''; JournalTitle: any = ''; formBuilder: any; form1: any; Description: any;
-  JournalSubTitle: any; selectedFiles: File[] = [];
+  cifUserForm!: FormGroup;
+  isForm1Submitted: boolean = false;
+  IdProofFileName: string | null = null;
+  IdProofFile: string | null = null;
+  sessionData: any[] = [];
+  BookId: any;
+  data: any[] = [];
+  bookData: any;
+  JournalDetails: any;
+  detailsArray: any;
+  fileStatus: boolean = false;
+  fileName: any;
+  errorMessage: any;
+  isLoginFailed: boolean = false;
+  FileData: any;
+  array: any[] = [];
+  fileData: File | null = null;
+  JournalId: any = '';
+  JournalTitle: any = '';
+  formBuilder: any;
+  form1: any;
+  Description: any;
+  JournalSubTitle: any;
+  selectedFiles: File[] = [];
   AuthorEmailId: any;
 
   ManuScriptTypes = [
     { ManuScriptId: 1, ManuScriptType: 'Research Paper' },
     { ManuScriptId: 2, ManuScriptType: 'Review Paper' },
     { ManuScriptId: 3, ManuScriptType: 'Short Communication' },
-    { ManuScriptId: 4, ManuScriptType: 'Specialised Paper' }
+    { ManuScriptId: 4, ManuScriptType: 'Specialised Paper' },
   ];
   SubmissionTypes = [
     { SubmissionTypeId: 1, SubmissionType: 'Manuscript' },
@@ -149,52 +190,66 @@ export class SubmitManuScriptComponent implements OnInit {
   UserRolesData: any;
   Reason: any;
 
-
   constructor(
     private storageService: StorageService,
     private authService: AuthService,
     private AuthSession: LoginSessionService,
     private fb: FormBuilder,
     private router: Router,
-    private route: ActivatedRoute, private cookieService: CookieService,
-    private journalWebApiService: LpujournalbookService
-  ) {
+    private route: ActivatedRoute,
+    private cookieService: CookieService,
+    private journalWebApiService: LpujournalbookService,
+  ) {}
+  // Dashboard navigation state for tab UI
+  selectedDashboard: string = '';
 
+  selectDashboard(dashboardId: string) {
+    this.selectedDashboard = dashboardId;
   }
-    // Dashboard navigation state for tab UI
-    selectedDashboard: string = '';
 
-    selectDashboard(dashboardId: string) {
-      this.selectedDashboard = dashboardId;
+  openAssignReviewerModal() {
+    // Open the assign reviewer modal (assumes Bootstrap modal)
+    const modalEl = document.getElementById('assignReviewerModal');
+    if (modalEl) {
+      const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modalInstance.show();
     }
-
-    openAssignReviewerModal() {
-      // Open the assign reviewer modal (assumes Bootstrap modal)
-      const modalEl = document.getElementById('assignReviewerModal');
-      if (modalEl) {
-        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modalInstance.show();
-      }
-    }
-  scriptUploadForm!: FormGroup; selectedFile: File | null = null; fileError: string | null = null; fromDate: any; booksDataColumns: any;
-  toDate: any; pipe = new DatePipe('en-CA'); dataSource: any[] = []; dataX: any; booksData: any; dataShowing: any = false;
+  }
+  scriptUploadForm!: FormGroup;
+  selectedFile: File | null = null;
+  fileError: string | null = null;
+  fromDate: any;
+  booksDataColumns: any;
+  toDate: any;
+  pipe = new DatePipe('en-CA');
+  dataSource: any[] = [];
+  dataX: any;
+  booksData: any;
+  dataShowing: any = false;
 
   VisitUrl(Id: any, name: any, Sufix: any) {
     this.router.navigateByUrl(Id + '/' + name + '/' + Sufix);
   }
-  isEditor: boolean = false; isReviewer: boolean = false; isAuthor: boolean = false; isOther: boolean = false;
-  isGuest: boolean = false; newJournalTitle: any; LoginStatus: any;
-  UserRoles: any; name: any;
+  isEditor: boolean = false;
+  isReviewer: boolean = false;
+  isAuthor: boolean = false;
+  isOther: boolean = false;
+  isGuest: boolean = false;
+  newJournalTitle: any;
+  LoginStatus: any;
+  UserRoles: any;
+  name: any;
   ngOnInit(): void {
-    const bookId: any = this.BookId = this.route.snapshot.params['Id'];
-    const name: any = this.name = this.route.snapshot.params['name'];
+    const bookId: any = (this.BookId = this.route.snapshot.params['Id']);
+    const name: any = (this.name = this.route.snapshot.params['name']);
     this.newJournalTitle = name.replace(/-/g, ' ');
     this.currentJournalTitle = this.newJournalTitle;
     this.LoginStatus = this.checkUserLogin();
 
     // alert(bookId+name+'ExternalLogin');
     if (bookId && !this.isLoginFailed) {
-      this.BookId = bookId; this.JournalId = bookId;
+      this.BookId = bookId;
+      this.JournalId = bookId;
       this.JournalTitle = name.replace(/-/g, ' ');
 
       this.showReviewerData(this.userId);
@@ -215,7 +270,7 @@ export class SubmitManuScriptComponent implements OnInit {
       SubmissionType: ['Select', Validators.required],
       SubItemType: ['Select'],
       // description: ['', Validators.required],
-      file: [null, Validators.required]
+      file: [null, Validators.required],
     });
   }
   UserRolesArray: { value: string; label: string; id: string }[] = [];
@@ -245,12 +300,14 @@ export class SubmitManuScriptComponent implements OnInit {
     this.submissionType = event.target.value;
   }
   checkUserLogin() {
-
     const GetCookieData = this.cookieService.get('authData');
     if (GetCookieData) {
       try {
         const retrievedCookies = JSON.parse(GetCookieData);
-        this.userRole = retrievedCookies.UserRole?.length > 0 ? retrievedCookies.UserRole : -1;
+        this.userRole =
+          retrievedCookies.UserRole?.length > 0
+            ? retrievedCookies.UserRole
+            : -1;
         this.userId = retrievedCookies.EmailId;
         let Token = retrievedCookies.AccessToken;
         this.supervisorName = retrievedCookies.SupervisorName;
@@ -258,13 +315,11 @@ export class SubmitManuScriptComponent implements OnInit {
         this.candidateName = retrievedCookies.CandidateName;
         this.isLoginFailed = false;
       } catch (error) {
-        console.log("error");
+        console.log('error');
       }
     } else {
       this.LoginFalied();
-
     }
-
   }
 
   // // Dashboard navigation state for tab UI
@@ -306,7 +361,7 @@ export class SubmitManuScriptComponent implements OnInit {
         Swal.fire({
           title: 'File size exceeds 25MB. Please upload a smaller file.',
           text: 'Invalid File size',
-          icon: 'warning'
+          icon: 'warning',
         });
         target.value = '';
         this.fileData = null;
@@ -317,7 +372,9 @@ export class SubmitManuScriptComponent implements OnInit {
       const fileNameRegex = /^[a-zA-Z0-9._-]+$/;
       if (!fileNameRegex.test(file.name)) {
         const validFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const modifiedFile = new File([file], validFileName, { type: file.type });
+        const modifiedFile = new File([file], validFileName, {
+          type: file.type,
+        });
         const dataTransfer = new DataTransfer();
         dataTransfer.items.add(modifiedFile);
         target.files = dataTransfer.files;
@@ -341,9 +398,7 @@ export class SubmitManuScriptComponent implements OnInit {
       this.fileData = null;
       this.fileStatus = false;
     }
-
   }
-
 
   onSubmit() {
     this.submitted = true;
@@ -351,16 +406,16 @@ export class SubmitManuScriptComponent implements OnInit {
       return;
     }
     if (this.scriptUploadForm.valid) {
-      this.cartItems.push(this.scriptUploadForm.value);  // Add to cart
-      this.scriptUploadForm.reset();  // Reset the form after adding
+      this.cartItems.push(this.scriptUploadForm.value); // Add to cart
+      this.scriptUploadForm.reset(); // Reset the form after adding
       this.LoadForm();
-      this.showAddToCartButton = false;  // Show the "Save All" button after adding
+      this.showAddToCartButton = false; // Show the "Save All" button after adding
       // console.log(JSON.stringify(this.cartItems))
     }
   }
 
   removeFromCart(index: number) {
-    this.cartItems.splice(index, 1);  // Remove item from cart
+    this.cartItems.splice(index, 1); // Remove item from cart
   }
   resetForm() {
     this.scriptUploadForm.reset(); // Reset the form values
@@ -368,7 +423,6 @@ export class SubmitManuScriptComponent implements OnInit {
     this.fileError = null; // Clear any error message
     this.FileData = null;
   }
-
 
   // coded on 28-jan-25
   submissionType: string = ''; // Default value
@@ -392,14 +446,14 @@ export class SubmitManuScriptComponent implements OnInit {
     this.IsUploading = true;
 
     const reader = new FileReader();
-    const fileName = this.userId + 'Manuscript-Requests-Files.zip';//   'merged-files.zip';
+    const fileName = this.userId + 'Manuscript-Requests-Files.zip'; //   'merged-files.zip';
 
     if (this.generatedFile) {
       if (this.generatedFile.size > 54991576) {
         Swal.fire({
           title: 'File size exceeds 50MB. Please upload a smaller file.',
           text: 'Invalid File size',
-          icon: 'warning'
+          icon: 'warning',
         });
         this.fileData = null;
         this.fileStatus = false;
@@ -422,7 +476,7 @@ export class SubmitManuScriptComponent implements OnInit {
       Swal.fire({
         title: 'Cart is Empty',
         text: 'Please add at least one manuscript before uploading.',
-        icon: 'warning'
+        icon: 'warning',
       });
       return;
     }
@@ -434,9 +488,15 @@ export class SubmitManuScriptComponent implements OnInit {
     //   this.AllSubItemTypes = item.SubItemType === 'Select' ? 'NA' : item.SubItemType;
     //   this.AllSubmissionTypes = item.SubmissionType || 'NA';
     // } else {
-      this.AllManuScriptType = this.cartItems.map(item => item.ManuScriptType || 'NA').join(',');
-      this.AllSubItemTypes = this.cartItems.map(item => item.SubItemType === 'Select' ? 'NA' : item.SubItemType).join(',');
-      this.AllSubmissionTypes = this.cartItems.map(item => item.SubmissionType || 'NA').join(',');
+    this.AllManuScriptType = this.cartItems
+      .map((item) => item.ManuScriptType || 'NA')
+      .join(',');
+    this.AllSubItemTypes = this.cartItems
+      .map((item) => (item.SubItemType === 'Select' ? 'NA' : item.SubItemType))
+      .join(',');
+    this.AllSubmissionTypes = this.cartItems
+      .map((item) => item.SubmissionType || 'NA')
+      .join(',');
     // }
     const startTime = new Date().getTime();
     const formData = new FormData();
@@ -488,7 +548,7 @@ export class SubmitManuScriptComponent implements OnInit {
         //   text: 'Unable to complete the request. Please try again later.',
         //   icon: 'error',
         // });
-      }
+      },
     });
 
     this.scriptUploadForm.reset(); // Reset the form after upload
@@ -500,16 +560,14 @@ export class SubmitManuScriptComponent implements OnInit {
     // if (this.selectedOption == 'zip') {
     const zip = new JSZip();
 
-    this.selectedFiles.forEach(file => {
+    this.selectedFiles.forEach((file) => {
       zip.file(file.name, file);
     });
 
-    zip.generateAsync({ type: 'blob' }).then(content => {
+    zip.generateAsync({ type: 'blob' }).then((content) => {
       this.generatedFile = content; // Store zip file in variable
       saveAs(content, 'merged-files.zip');
     });
-
-
   }
   //  For Reviewer  Logic
 
@@ -520,7 +578,7 @@ export class SubmitManuScriptComponent implements OnInit {
     'manuScriptType',
     // 'submissionType',
     'fileUrl',
-    'journalId'
+    'journalId',
   ];
   displayedColumnsHeader: string[] = [
     // 'journalId',
@@ -529,12 +587,11 @@ export class SubmitManuScriptComponent implements OnInit {
     'ManuScript Type',
     // 'Submission Type',
     'Download File',
-    'Action'
+    'Action',
   ];
 
   ReviewerData: any;
   ReviewerDataColumns: any;
-
 
   ReviewerdisplayedColumns: string[] = [
     'journalTitle',
@@ -544,7 +601,7 @@ export class SubmitManuScriptComponent implements OnInit {
     // 'assignedBy',
     'submissionType',
     'fileUrl',
-    'journalId'
+    'journalId',
   ];
 
   ReviewerdisplayedColumnsHeader: string[] = [
@@ -556,20 +613,19 @@ export class SubmitManuScriptComponent implements OnInit {
     // 'Assigned By',
     'Submission Type',
     'Download File',
-    'Action'
+    'Action',
   ];
 
   ReviewercolumnHeaders: { [key: string]: string } = {
     journalTitle: 'Journal Title',
     editorInChief: 'Author Name',
-    // manuScript: 'Manuscript Type', 
+    // manuScript: 'Manuscript Type',
     // requestedBy: 'Requested By',
     // editorInChief: 'Assigned By',
     submissionType: 'Submitted Script ',
     fileUrl: 'Document',
-    journalId: 'Action'
+    journalId: 'Action',
   };
-
 
   showReviewerData(Emailid: any) {
     this.journalWebApiService.GetMenuScriptForReviewers(Emailid).subscribe({
@@ -590,7 +646,6 @@ export class SubmitManuScriptComponent implements OnInit {
         this.GetJournalDetailsAbout(this.BookId);
         this.showData();
         this.getUserRolesforId();
-
       },
       error: (error: any) => {
         this.dataShowing = false;
@@ -600,7 +655,7 @@ export class SubmitManuScriptComponent implements OnInit {
       complete: () => {
         this.dataShowing = true;
         // console.log('Data fetching complete');
-      }
+      },
     });
   }
   currentPageReviewer: number = 1;
@@ -608,11 +663,16 @@ export class SubmitManuScriptComponent implements OnInit {
   paginatedReviewerData: any[] = [];
   totalPagesReviewer: number = 1;
   calculateTotalPagesReviewer() {
-    this.totalPagesReviewer = Math.ceil(this.ReviewerData.length / this.pageSizeReviewer);
+    this.totalPagesReviewer = Math.ceil(
+      this.ReviewerData.length / this.pageSizeReviewer,
+    );
   }
   updatePaginatedDataReviewer() {
     const startIndex = (this.currentPageReviewer - 1) * this.pageSizeReviewer;
-    this.paginatedReviewerData = this.ReviewerData.slice(startIndex, startIndex + this.pageSizeReviewer);
+    this.paginatedReviewerData = this.ReviewerData.slice(
+      startIndex,
+      startIndex + this.pageSizeReviewer,
+    );
   }
   nextPageReviewer() {
     if (this.currentPageReviewer < this.totalPagesReviewer) {
@@ -626,80 +686,85 @@ export class SubmitManuScriptComponent implements OnInit {
       this.updatePaginatedDataReviewer();
     }
   }
-  // Editor Dashboard Assign Reviewer Logic started 
+  // Editor Dashboard Assign Reviewer Logic started
 
   showEditorData(journalId: any) {
-    this.journalWebApiService.GetAllMenuScriptForJournalId(journalId).subscribe({
-      next: (dataX: any) => {
-        this.dataSource = dataX.item1;
-        this.dataLoaded = true;
-        this.EditorData = dataX.item1;
-        // console.log(JSON.stringify(this.EditorData));
-        if (this.EditorData.length > 0) {
-          this.EditorDataColumns = Object.keys(this.EditorData[0]);
-          this.calculateTotalPagesEditor();
-          this.updatePaginatedDataEditor();
-
-        }
-        this.dataShowing = true;
-      },
-      error: (error: any) => {
-        this.dataShowing = false;
-        console.error('Error fetching data', error);
-        this.LoginFalied();
-      },
-      complete: () => {
-        this.dataShowing = true;
-      }
-    });
+    this.journalWebApiService
+      .GetAllMenuScriptForJournalId(journalId)
+      .subscribe({
+        next: (dataX: any) => {
+          this.dataSource = dataX.item1;
+          this.dataLoaded = true;
+          this.EditorData = dataX.item1;
+          // console.log(JSON.stringify(this.EditorData));
+          if (this.EditorData.length > 0) {
+            this.EditorDataColumns = Object.keys(this.EditorData[0]);
+            this.calculateTotalPagesEditor();
+            this.updatePaginatedDataEditor();
+          }
+          this.dataShowing = true;
+        },
+        error: (error: any) => {
+          this.dataShowing = false;
+          console.error('Error fetching data', error);
+          this.LoginFalied();
+        },
+        complete: () => {
+          this.dataShowing = true;
+        },
+      });
     this.GetallReviewsData(this.BookId);
   }
 
-  
   GetJournalDetailsAbout(JournalId: any): void {
-    this.journalWebApiService.GetJournalDetailsforAboutPage(JournalId).subscribe((response) => {
-      if (response.item1 && response.item1.length > 0) {
-        this.bookData = response.item1[0];
-        this.JournalDetails = this.bookData['journalDetails']
-        this.EditorInChief = this.bookData?.editorName
-        this.AuthorEmailId = this.bookData?.authorEmailId
-        this.JournalSubTitle = this.bookData?.subTitle;
-        this.extractDetails();
-      }
-      else {
-        this.bookData = [];
-        this.LoginFalied();
-      }
-    });
+    this.journalWebApiService
+      .GetJournalDetailsforAboutPage(JournalId)
+      .subscribe((response) => {
+        if (response.item1 && response.item1.length > 0) {
+          this.bookData = response.item1[0];
+          this.JournalDetails = this.bookData['journalDetails'];
+          this.EditorInChief = this.bookData?.editorName;
+          this.AuthorEmailId = this.bookData?.authorEmailId;
+          this.JournalSubTitle = this.bookData?.subTitle;
+          this.extractDetails();
+        } else {
+          this.bookData = [];
+          this.LoginFalied();
+        }
+      });
   }
 
   loadReviewers(journalId: number): void {
     this.subscriptions.add(
-      this.journalWebApiService.GetReviewerDetailsForEditors(journalId).subscribe({
-        next: (dataX: any) => {
-          const allReviewers: Reviewer[] = dataX.item1 || [];
-          this.reviewerList = allReviewers;
+      this.journalWebApiService
+        .GetReviewerDetailsForEditors(journalId)
+        .subscribe({
+          next: (dataX: any) => {
+            const allReviewers: Reviewer[] = dataX.item1 || [];
+            this.reviewerList = allReviewers;
 
-          this.internalReviewerList = allReviewers.filter(
-            (reviewer: Reviewer) => !reviewer.userType || reviewer.userType.toLowerCase() === "null" || reviewer.userType.toLowerCase() === "internal"
-          );
+            this.internalReviewerList = allReviewers.filter(
+              (reviewer: Reviewer) =>
+                !reviewer.userType ||
+                reviewer.userType.toLowerCase() === 'null' ||
+                reviewer.userType.toLowerCase() === 'internal',
+            );
 
-          this.externalReviewerList = allReviewers.filter(
-            (reviewer: Reviewer) => reviewer.userType && reviewer.userType.toLowerCase() === 'external'
-          );
-
-        },
-        error: (error: any) => {
-          console.error('Error fetching reviewers', error);
-          this.reviewerList = [];
-          this.internalReviewerList = [];
-          this.externalReviewerList = [];
-        },
-      })
+            this.externalReviewerList = allReviewers.filter(
+              (reviewer: Reviewer) =>
+                reviewer.userType &&
+                reviewer.userType.toLowerCase() === 'external',
+            );
+          },
+          error: (error: any) => {
+            console.error('Error fetching reviewers', error);
+            this.reviewerList = [];
+            this.internalReviewerList = [];
+            this.externalReviewerList = [];
+          },
+        }),
     );
   }
-
-  
 
   showData() {
     this.journalWebApiService.GetAllBooksDetails().subscribe({
@@ -711,29 +776,23 @@ export class SubmitManuScriptComponent implements OnInit {
           this.booksDataColumns = Object.keys(this.booksData[0]);
         }
         this.dataShowing = true;
-
       },
       error: (error: any) => {
-
         this.dataShowing = false;
         this.LoginFalied();
       },
       complete: () => {
         this.dataShowing = true;
-      }
+      },
     });
   }
-
-  
-
-
 
   getUserRolesforId(): void {
     const roleMapping: Record<string, string> = {
       '0': 'Editor',
       '1': 'Author/ Submit Manuscript',
       '2': 'Reviewer',
-      '3': 'Publisher'
+      '3': 'Publisher',
     };
 
     this.journalWebApiService.GetUserRolesforUser(this.userId).subscribe({
@@ -742,13 +801,27 @@ export class SubmitManuScriptComponent implements OnInit {
           this.UserRolesData = response.item1[0];
 
           let roles = this.UserRolesData?.userRole
-            ? this.UserRolesData.userRole.split(',').map((r: string) => r.trim())
+            ? this.UserRolesData.userRole
+                .split(',')
+                .map((r: string) => r.trim())
             : [];
 
           // Always include '1' (Author) if it's not already present
           if (!roles.includes('1')) {
             roles.push('1');
           }
+
+          // Order tabs: Author ('1') first, Editor ('0') second, then Reviewer ('2'), Publisher ('3')
+          const roleOrder: Record<string, number> = {
+            '1': 1,
+            '0': 2,
+            '2': 3,
+            '3': 4,
+          };
+          roles = Array.from(new Set<string>(roles)).sort(
+            (a: string, b: string) =>
+              (roleOrder[a] ?? 99) - (roleOrder[b] ?? 99),
+          );
 
           this.UserRolesArray = roles.map((role: string) => {
             const roleKey = role;
@@ -757,7 +830,7 @@ export class SubmitManuScriptComponent implements OnInit {
             return {
               value: roleKey,
               label,
-              id: label.replace(/\s+/g, '')
+              id: label.replace(/\s+/g, ''),
             };
           });
           // Set default selected dashboard to the first one
@@ -766,11 +839,13 @@ export class SubmitManuScriptComponent implements OnInit {
           }
         } else {
           // If no roles found, default to Author role
-          this.UserRolesArray = [{
-            value: '1',
-            label: roleMapping['1'],
-            id: roleMapping['1'].replace(/\s+/g, '')
-          }];
+          this.UserRolesArray = [
+            {
+              value: '1',
+              label: roleMapping['1'],
+              id: roleMapping['1'].replace(/\s+/g, ''),
+            },
+          ];
           // Set default selected dashboard to Author
           this.selectedDashboard = this.UserRolesArray[0].id;
         }
@@ -779,15 +854,17 @@ export class SubmitManuScriptComponent implements OnInit {
         console.error('Error fetching user roles:', err);
 
         // On error, default to Author role
-        this.UserRolesArray = [{
-          value: '1',
-          label: roleMapping['1'],
-          id: roleMapping['1'].replace(/\s+/g, '')
-        }];
+        this.UserRolesArray = [
+          {
+            value: '1',
+            label: roleMapping['1'],
+            id: roleMapping['1'].replace(/\s+/g, ''),
+          },
+        ];
         // Set default selected dashboard to Author
         this.selectedDashboard = this.UserRolesArray[0].id;
         this.LoginFalied();
-      }
+      },
     });
   }
 
@@ -798,7 +875,9 @@ export class SubmitManuScriptComponent implements OnInit {
         // console.log("Fetched ReviewerRemarksData:", JSON.stringify(this.ReviewerRemarksData));
         this.filteredReviewerRemarksData = [...this.ReviewerRemarksData];
         if (this.ReviewerRemarksData.length > 0) {
-          this.ReviewerRemarksDataColumns = Object.keys(this.ReviewerRemarksData[0]);
+          this.ReviewerRemarksDataColumns = Object.keys(
+            this.ReviewerRemarksData[0],
+          );
           this.calculateTotalPagesReviewerRemarks();
           this.updatePaginatedDataReviewerRemarks();
         }
@@ -808,10 +887,9 @@ export class SubmitManuScriptComponent implements OnInit {
         console.error('Error fetching data', error);
         this.dataShowing = false;
         this.LoginFalied();
-      }
+      },
     });
   }
-
 
   currentPageReviewerRemarks: number = 1;
   pageSizeReviewerRemarks: number = 10;
@@ -836,7 +914,7 @@ export class SubmitManuScriptComponent implements OnInit {
     manuscriptOrganisedRating: 'Manuscript Organised Rating',
     journalId: 'Action',
     approvalStatus: 'Status',
-    fileUrl: 'Manuscript File'
+    fileUrl: 'Manuscript File',
   };
 
   ReviewerRemarksdisplayedColumns: string[] = [
@@ -852,25 +930,31 @@ export class SubmitManuScriptComponent implements OnInit {
     'manuscriptOrganisedRating',
     'journalId',
     'approvalStatus',
-    'fileUrl'
+    'fileUrl',
   ];
 
   calculateTotalPagesReviewerRemarks() {
-    this.totalPagesReviewerRemarks = Math.ceil(this.filteredReviewerRemarksData.length / this.pageSizeReviewerRemarks);
+    this.totalPagesReviewerRemarks = Math.ceil(
+      this.filteredReviewerRemarksData.length / this.pageSizeReviewerRemarks,
+    );
   }
 
   updatePaginatedDataReviewerRemarks() {
-    const startIndex = (this.currentPageReviewerRemarks - 1) * this.pageSizeReviewerRemarks;
-    this.paginatedReviewerRemarks = this.filteredReviewerRemarksData.slice(startIndex, startIndex + this.pageSizeReviewerRemarks);
+    const startIndex =
+      (this.currentPageReviewerRemarks - 1) * this.pageSizeReviewerRemarks;
+    this.paginatedReviewerRemarks = this.filteredReviewerRemarksData.slice(
+      startIndex,
+      startIndex + this.pageSizeReviewerRemarks,
+    );
   }
 
   applySearch() {
     const search = this.searchText.toLowerCase();
 
-    this.filteredReviewerRemarksData = this.ReviewerRemarksData.filter(row =>
-      Object.values(row).some(val =>
-        val?.toString().toLowerCase().includes(search)
-      )
+    this.filteredReviewerRemarksData = this.ReviewerRemarksData.filter((row) =>
+      Object.values(row).some((val) =>
+        val?.toString().toLowerCase().includes(search),
+      ),
     );
 
     this.currentPageReviewerRemarks = 1;
@@ -895,10 +979,10 @@ export class SubmitManuScriptComponent implements OnInit {
   DisapproveStatus(rowData: any) {
     // alert(rowData.manuscriptId)
     Swal.fire({
-      title: "Reason for Disapproval",
+      title: 'Reason for Disapproval',
       // text: "Disapproval reason",
       input: 'text',
-      showCancelButton: true
+      showCancelButton: true,
     }).then((result) => {
       if (result.value) {
         this.Reason = result.value;
@@ -913,9 +997,6 @@ export class SubmitManuScriptComponent implements OnInit {
     });
   }
 
-
-
-
   ChangeApproveStatus(rowData: any) {
     // alert(rowData.manuscriptId)
     const formData = new FormData();
@@ -928,7 +1009,7 @@ export class SubmitManuScriptComponent implements OnInit {
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, accept current changes!',
-      cancelButtonText: 'No, do not change it'
+      cancelButtonText: 'No, do not change it',
     }).then((result: any) => {
       if (result.value) {
         this.handleStatusChange(formData, 'Approve');
@@ -939,29 +1020,19 @@ export class SubmitManuScriptComponent implements OnInit {
   }
 
   private handleStatusChange(formData: FormData, action: string) {
-    this.journalWebApiService.ApproveDocument(formData).subscribe((data: any) => {
-      if (action === 'Approve' && data.responseData === 'Cancel') {
-        Swal.fire(
-          'No Change!',
-          ' ',
-          'error'
-        );
-      } else {
-        Swal.fire(
-          ' Approved/Disapproved successfully !',
-          '',
-          'success'
-        );
-      }
-    });
+    this.journalWebApiService
+      .ApproveDocument(formData)
+      .subscribe((data: any) => {
+        if (action === 'Approve' && data.responseData === 'Cancel') {
+          Swal.fire('No Change!', ' ', 'error');
+        } else {
+          Swal.fire(' Approved/Disapproved successfully !', '', 'success');
+        }
+      });
   }
 
   private showCancelledSwal() {
-    Swal.fire(
-      'Cancelled',
-      ' ',
-      'error'
-    );
+    Swal.fire('Cancelled', ' ', 'error');
   }
 
   // onSelectFileEditorX(a: any) {
@@ -969,7 +1040,6 @@ export class SubmitManuScriptComponent implements OnInit {
   //   // alert(aa)
   //   window.open('https://files.lpu.in/umsweb/Journal/' + aa, '_blank');
   // }
-
 
   currentPageEditor: number = 1;
   pageSizeEditor: number = 5;
@@ -1001,19 +1071,37 @@ export class SubmitManuScriptComponent implements OnInit {
 
   // Assign Reviewer Logic
 
+  editorTableColumns: TableColumn[] = [
+    // Responsive changes: Keep key identifying columns visible on all screens, hide less critical ones on small screens.
+    {
+      key: 'journalTitle',
+      header: 'Journal Title',
+      type: 'data',
+      cssClass: 'd-none d-md-table-cell',
+    },
+    { key: 'manuScript', header: 'Manuscript', type: 'data' }, // Core column
+    {
+      key: 'userName',
+      header: 'Submitted By',
+      type: 'data',
+      cssClass: 'd-none d-lg-table-cell',
+    }, // Hide on small, show on large
+    {
+      key: 'submissionType',
+      header: 'Submission Type',
+      type: 'data',
+      cssClass: 'd-none d-lg-table-cell',
+    }, // Hide on small, show on large
+    { key: 'fileUrl', header: 'File', type: 'file' }, // Core column
+    // Renamed type to reviewerList for better clarity in HTML rendering
+    {
+      key: 'reviewerStatus',
+      header: 'Assigned Reviewers',
+      type: 'reviewerList',
+    },
+    { key: 'action', header: 'Action', type: 'action' }, // Core column
+  ];
 
-    editorTableColumns: TableColumn[] = [
-        // Responsive changes: Keep key identifying columns visible on all screens, hide less critical ones on small screens.
-        { key: 'journalTitle', header: 'Journal Title', type: 'data', cssClass: 'd-none d-md-table-cell' },
-        { key: 'manuScript', header: 'Manuscript', type: 'data' }, // Core column
-        { key: 'userName', header: 'Submitted By', type: 'data', cssClass: 'd-none d-lg-table-cell' }, // Hide on small, show on large
-        { key: 'submissionType', header: 'Submission Type', type: 'data', cssClass: 'd-none d-lg-table-cell' }, // Hide on small, show on large
-        { key: 'fileUrl', header: 'File', type: 'file' }, // Core column
-        // Renamed type to reviewerList for better clarity in HTML rendering
-        { key: 'reviewerStatus', header: 'Assigned Reviewers', type: 'reviewerList' }, 
-        { key: 'action', header: 'Action', type: 'action' } // Core column
-    ];
- 
   // editorTableColumns: TableColumn[] = [
   //   { key: 'journalTitle', header: 'Journal Title', type: 'data' },
   //   { key: 'manuScript', header: 'Manuscript', type: 'data' },
@@ -1028,7 +1116,7 @@ export class SubmitManuScriptComponent implements OnInit {
   //   { key: 'action', header: 'Action', type: 'action' }
   // ];
 
-  getReviewerStatus(row: Manuscript): { display: string, assigned: boolean } {
+  getReviewerStatus(row: Manuscript): { display: string; assigned: boolean } {
     const assignedData = row.reviewerAssigned;
 
     // The data is null, empty string, or a string of comma-separated emails.
@@ -1037,7 +1125,7 @@ export class SubmitManuScriptComponent implements OnInit {
     return {
       // Returns the comma-separated emails if assigned, otherwise 'Pending'
       display: isAssigned ? assignedData! : 'Pending',
-      assigned: isAssigned
+      assigned: isAssigned,
     };
   }
 
@@ -1104,7 +1192,7 @@ export class SubmitManuScriptComponent implements OnInit {
 
   // Journal Selection
   journalListsData: any[] = [];
-  // JournalTitle: any= ''; 
+  // JournalTitle: any= '';
   currentJournalId: any;
   currentJournalTitle: string = '';
 
@@ -1116,7 +1204,7 @@ export class SubmitManuScriptComponent implements OnInit {
   totalPagesEditorY: number = 1;
 
   // Reviewer Assignment Modal State
-  // reviewerType: 'internal' | 'external' = 'internal'; 
+  // reviewerType: 'internal' | 'external' = 'internal';
 
   // All available reviewers (Fetched from API)
   reviewerList: Reviewer[] = [];
@@ -1131,16 +1219,13 @@ export class SubmitManuScriptComponent implements OnInit {
   // New External Reviewer Form State
   showNewExternalReviewerForm: boolean = false;
 
-
   tempExternalUser: ExternalReviewer = {
     name: '',
     email: '',
-    contact: ''
+    contact: '',
   };
 
   selectedManuscript: Manuscript | null = null;
-
-
 
   onSelectFileX(a: any) {
     let aa = a;
@@ -1148,7 +1233,6 @@ export class SubmitManuScriptComponent implements OnInit {
   }
 
   // 25-feb-25
-
 
   reviewForm = {
     recommendation: '',
@@ -1161,36 +1245,71 @@ export class SubmitManuScriptComponent implements OnInit {
     questions: [
       {
         text: 'The subject addressed in this article is worthy of investigation',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
       {
         text: 'The information presented is new',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
       {
         text: 'The conclusions are supported by the data',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
       {
         text: 'The manuscript is appropriate for the journal',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
       {
         text: 'Organization of the manuscript is appropriate',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
       {
         text: 'Figures, tables, and supplementary data are appropriate',
-        options: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
-        answer: ''
+        options: [
+          'Strongly disagree',
+          'Disagree',
+          'Neutral',
+          'Agree',
+          'Strongly agree',
+        ],
+        answer: '',
       },
-
-    ]
+    ],
   };
 
   ManuscriptMasterId: any;
@@ -1207,7 +1326,7 @@ export class SubmitManuScriptComponent implements OnInit {
       Comments to Editor: ${this.reviewForm.commentsToEditor}
       Comments to Author: ${this.reviewForm.commentsToAuthor}
       Approval Action: ${this.reviewForm.approvalAction}
-      Answers: ${this.reviewForm.questions.map(q => `${q.text}: ${q.answer}`).join('\n')}
+      Answers: ${this.reviewForm.questions.map((q) => `${q.text}: ${q.answer}`).join('\n')}
     `);
 
     const formData = new FormData();
@@ -1222,11 +1341,20 @@ export class SubmitManuScriptComponent implements OnInit {
     formData.append('commentsForAuthor', this.reviewForm.commentsToAuthor);
     formData.append('approvalAction', this.reviewForm.approvalAction);
     formData.append('newSubjectRating', this.reviewForm.questions[0].answer);
-    formData.append('newInformationRating', this.reviewForm.questions[1].answer);
+    formData.append(
+      'newInformationRating',
+      this.reviewForm.questions[1].answer,
+    );
     formData.append('newConclusionRating', this.reviewForm.questions[2].answer);
     formData.append('manuscriptRating', this.reviewForm.questions[3].answer);
-    formData.append('manuscriptOrganisedRating', this.reviewForm.questions[4].answer);
-    formData.append('manuscriptOtherInfoRating', this.reviewForm.questions[5].answer);
+    formData.append(
+      'manuscriptOrganisedRating',
+      this.reviewForm.questions[4].answer,
+    );
+    formData.append(
+      'manuscriptOtherInfoRating',
+      this.reviewForm.questions[5].answer,
+    );
     formData.append('manuscriptMasterId', this.ManuscriptMasterId);
 
     this.journalWebApiService.NewReviewersRemarks(formData).subscribe({
@@ -1248,12 +1376,11 @@ export class SubmitManuScriptComponent implements OnInit {
               commentsToAuthor: '',
               transferAuthorization: '',
               approvalAction: '',
-              questions: this.reviewForm.questions.map(q => ({
+              questions: this.reviewForm.questions.map((q) => ({
                 ...q,
-                answer: '' // Reset answer to an empty string or default value
-              }))
+                answer: '', // Reset answer to an empty string or default value
+              })),
             };
-
           });
         } else {
           Swal.fire({
@@ -1269,21 +1396,27 @@ export class SubmitManuScriptComponent implements OnInit {
           text: 'Unable to complete the request. Please try again later.',
           icon: 'error',
         });
-      }
+      },
     });
 
-    let modal = bootstrap.Modal.getInstance(document.getElementById('ReviewerModal'));
+    let modal = bootstrap.Modal.getInstance(
+      document.getElementById('ReviewerModal'),
+    );
     modal.hide();
   }
 
-
-
-  actionList: any[] = [{ id: '0', name: 'Editor' }, { id: '1', name: 'Author' }, { id: '2', name: 'Reviewer' }, { id: '13', name: 'Guest' },];
+  actionList: any[] = [
+    { id: '0', name: 'Editor' },
+    { id: '1', name: 'Author' },
+    { id: '2', name: 'Reviewer' },
+    { id: '13', name: 'Guest' },
+  ];
   selectedAction: string = '';
 
   TakeActionAs() {
     if (this.selectedAction == 'Editor') {
-      this.isEditor = false; this.isGuest = this.isReviewer = false;
+      this.isEditor = false;
+      this.isGuest = this.isReviewer = false;
       this.isAuthor = true;
     } else if (this.selectedAction == 'Reviewer') {
       this.isReviewer = true;
@@ -1292,8 +1425,7 @@ export class SubmitManuScriptComponent implements OnInit {
     } else if (this.selectedAction == 'Author') {
       this.isAuthor = true;
       this.isGuest = this.isEditor = this.isReviewer = false;
-    }
-    else if (this.selectedAction == 'Publisher') {
+    } else if (this.selectedAction == 'Publisher') {
       this.isAuthor = true;
       this.isGuest = this.isEditor = this.isReviewer = false;
     }
@@ -1313,11 +1445,10 @@ export class SubmitManuScriptComponent implements OnInit {
   }
 
   markAllFieldsTouched(form: NgForm) {
-    Object.values(form.controls).forEach(control => {
+    Object.values(form.controls).forEach((control) => {
       control.markAsTouched();
     });
   }
-
 
   onTakeActionChange(rowData: Manuscript): void {
     this.selectedManuscript = rowData;
@@ -1330,65 +1461,75 @@ export class SubmitManuScriptComponent implements OnInit {
     this.tempExternalUser = { name: '', email: '', contact: '' };
     this.showNewExternalReviewerForm = false;
   }
-calculateTotalPagesEditor() {
-        this.totalPagesEditor = Math.ceil(this.EditorData.length / this.pageSizeEditor) || 1; 
-        if (this.currentPageEditor > this.totalPagesEditor) {
-            this.currentPageEditor = this.totalPagesEditor;
-        }
-        if (this.currentPageEditor < 1) {
-            this.currentPageEditor = 1;
-        }
+  calculateTotalPagesEditor() {
+    this.totalPagesEditor =
+      Math.ceil(this.EditorData.length / this.pageSizeEditor) || 1;
+    if (this.currentPageEditor > this.totalPagesEditor) {
+      this.currentPageEditor = this.totalPagesEditor;
     }
+    if (this.currentPageEditor < 1) {
+      this.currentPageEditor = 1;
+    }
+  }
 
-    updatePaginatedDataEditor() {
-        const startIndex = (this.currentPageEditor - 1) * this.pageSizeEditor;
-        const endIndex = Math.min(startIndex + this.pageSizeEditor, this.EditorData.length);
-        this.paginatedEditorData = this.EditorData.slice(startIndex, endIndex);
-    }
-    
-    onPageSizeChange(newSize: number): void {
-        this.pageSizeEditor = newSize;
-        this.calculateTotalPagesEditor(); 
-        this.updatePaginatedDataEditor();
-    }
+  updatePaginatedDataEditor() {
+    const startIndex = (this.currentPageEditor - 1) * this.pageSizeEditor;
+    const endIndex = Math.min(
+      startIndex + this.pageSizeEditor,
+      this.EditorData.length,
+    );
+    this.paginatedEditorData = this.EditorData.slice(startIndex, endIndex);
+  }
 
+  onPageSizeChange(newSize: number): void {
+    this.pageSizeEditor = newSize;
+    this.calculateTotalPagesEditor();
+    this.updatePaginatedDataEditor();
+  }
 
-    nextPageEditor() {
-        if (this.currentPageEditor < this.totalPagesEditor) {
-            this.currentPageEditor++;
-            this.updatePaginatedDataEditor();
-        }
+  nextPageEditor() {
+    if (this.currentPageEditor < this.totalPagesEditor) {
+      this.currentPageEditor++;
+      this.updatePaginatedDataEditor();
     }
+  }
 
-    previousPageEditor() {
-        if (this.currentPageEditor > 1) {
-            this.currentPageEditor--;
-            this.updatePaginatedDataEditor();
-        }
+  previousPageEditor() {
+    if (this.currentPageEditor > 1) {
+      this.currentPageEditor--;
+      this.updatePaginatedDataEditor();
     }
-    
-  readonly pageSizeOptions: number[] = [5, 10, 25, 50]; 
+  }
+
+  readonly pageSizeOptions: number[] = [5, 10, 25, 50];
   /**
-     * FIX: Renamed function and updated logic to process the comma-separated emails 
-     * into a list for clean, responsive display in the HTML.
-     */
-    getAssignmentInfo(row: Manuscript): { displayList: string[], assigned: boolean, status: string } {
-        const assignedData = row.reviewerAssigned;
-        
-        const isAssigned = !!assignedData && assignedData.trim().length > 0;
-        
-        let displayList: string[] = [];
-        if (isAssigned) {
-            // Split the comma-separated string of emails into an array for *ngFor in HTML
-            displayList = assignedData!.split(',').map(email => email.trim()).filter(email => email.length > 0);
-        }
+   * FIX: Renamed function and updated logic to process the comma-separated emails
+   * into a list for clean, responsive display in the HTML.
+   */
+  getAssignmentInfo(row: Manuscript): {
+    displayList: string[];
+    assigned: boolean;
+    status: string;
+  } {
+    const assignedData = row.reviewerAssigned;
 
-        return {
-            displayList: displayList,
-            assigned: isAssigned,
-            status: isAssigned ? 'Assigned' : 'Pending'
-        };
+    const isAssigned = !!assignedData && assignedData.trim().length > 0;
+
+    let displayList: string[] = [];
+    if (isAssigned) {
+      // Split the comma-separated string of emails into an array for *ngFor in HTML
+      displayList = assignedData!
+        .split(',')
+        .map((email) => email.trim())
+        .filter((email) => email.length > 0);
     }
+
+    return {
+      displayList: displayList,
+      assigned: isAssigned,
+      status: isAssigned ? 'Assigned' : 'Pending',
+    };
+  }
 
   // calculateTotalPagesEditor() {
   //   this.totalPagesEditor = Math.ceil(this.EditorData.length / this.pageSizeEditor) || 1;
@@ -1415,12 +1556,12 @@ calculateTotalPagesEditor() {
   //   }
   // }
 
-
-
   addReviewerFromDropdown(): void {
     if (!this.selectedReviewerId) return;
 
-    const reviewerToAdd = this.reviewerList.find(r => r.emailId === this.selectedReviewerId);
+    const reviewerToAdd = this.reviewerList.find(
+      (r) => r.emailId === this.selectedReviewerId,
+    );
     if (!reviewerToAdd) return;
 
     const targetList: (Reviewer | ExternalReviewer)[] =
@@ -1428,13 +1569,20 @@ calculateTotalPagesEditor() {
         ? this.internalReviewersList
         : this.externalReviewersList;
 
-    const maxLimit = this.reviewerType === 'internal' ? this.MAX_INTERNAL_REVIEWERS : this.MAX_EXTERNAL_REVIEWERS;
+    const maxLimit =
+      this.reviewerType === 'internal'
+        ? this.MAX_INTERNAL_REVIEWERS
+        : this.MAX_EXTERNAL_REVIEWERS;
 
     if (targetList.length >= maxLimit) {
-      Swal.fire('Limit Reached', `You can assign at most ${maxLimit} ${this.reviewerType} reviewers.`, 'warning');
+      Swal.fire(
+        'Limit Reached',
+        `You can assign at most ${maxLimit} ${this.reviewerType} reviewers.`,
+        'warning',
+      );
       return;
     }
-    const isDuplicate = targetList.some(r => {
+    const isDuplicate = targetList.some((r) => {
       if (this.reviewerType === 'internal') {
         return (r as Reviewer).emailId === reviewerToAdd.emailId;
       } else {
@@ -1452,14 +1600,13 @@ calculateTotalPagesEditor() {
       const extReviewer: ExternalReviewer = {
         name: reviewerToAdd.candidateName,
         email: reviewerToAdd.emailId,
-        contact: reviewerToAdd.mobileNumber || ''
+        contact: reviewerToAdd.mobileNumber || '',
       };
       this.externalReviewersList.push(extReviewer);
     }
 
     this.selectedReviewerId = ''; // Reset selection
   }
-
 
   removeInternalReviewer(index: number): void {
     this.internalReviewersList.splice(index, 1);
@@ -1474,14 +1621,16 @@ calculateTotalPagesEditor() {
     this.tempExternalUser = { name: '', email: '', contact: '' };
   }
 
-
-
   addNewExternalReviewerFromForm(): void {
     const { name, email, contact } = this.tempExternalUser;
     const manuscript = this.selectedManuscript;
 
     if (!name || !email || !contact || !manuscript) {
-      Swal.fire('Missing Data', 'Please fill all fields and ensure a manuscript is selected.', 'warning');
+      Swal.fire(
+        'Missing Data',
+        'Please fill all fields and ensure a manuscript is selected.',
+        'warning',
+      );
       return;
     }
 
@@ -1504,68 +1653,92 @@ calculateTotalPagesEditor() {
       allowOutsideClick: false,
       didOpen: () => {
         Swal.showLoading();
-      }
+      },
     });
 
     // 1. API Call: Create new account
     this.subscriptions.add(
-      this.journalWebApiService.AssignExternalReviewerForJournal(formData).subscribe({
-        next: (res: any) => {
-          // 🎯 FIX: Check the 'msg' property for the literal value 'Success'
-          const apiResponse = res.item1?.[0];
-          const msg = apiResponse?.['msg'] || '';
+      this.journalWebApiService
+        .AssignExternalReviewerForJournal(formData)
+        .subscribe({
+          next: (res: any) => {
+            // 🎯 FIX: Check the 'msg' property for the literal value 'Success'
+            const apiResponse = res.item1?.[0];
+            const msg = apiResponse?.['msg'] || '';
 
-          // Check if 'msg' is exactly "Success" (case-sensitive check based on your output)
-          const isSuccess = msg === 'Success';
+            // Check if 'msg' is exactly "Success" (case-sensitive check based on your output)
+            const isSuccess = msg === 'Success';
 
-          if (isSuccess) {
-            Swal.fire({
-              title: 'Reviewer Account Created',
-              text: `Account created for ${name}. Reloading updated reviewer list...`,
-              icon: 'success',
-            }).then(() => {
-              // 2. Action: Reload the page 
-              window.location.reload();
-            });
-          } else {
-            // Use the message returned by the API if it's not 'Success'
-            Swal.fire('Account Creation Failed', msg || 'Unknown error occurred.', 'error');
-            this.closeModal(true); // Re-open modal
-          }
-        },
-        error: (err) => {
-          console.error('API Error (External Registration):', err);
-          Swal.fire('Error', 'Failed to create external reviewer account due to network or server error.', 'error');
-          this.closeModal(true);
-        }
-      })
+            if (isSuccess) {
+              Swal.fire({
+                title: 'Reviewer Account Created',
+                text: `Account created for ${name}. Reloading updated reviewer list...`,
+                icon: 'success',
+              }).then(() => {
+                // 2. Action: Reload the page
+                window.location.reload();
+              });
+            } else {
+              // Use the message returned by the API if it's not 'Success'
+              Swal.fire(
+                'Account Creation Failed',
+                msg || 'Unknown error occurred.',
+                'error',
+              );
+              this.closeModal(true); // Re-open modal
+            }
+          },
+          error: (err) => {
+            console.error('API Error (External Registration):', err);
+            Swal.fire(
+              'Error',
+              'Failed to create external reviewer account due to network or server error.',
+              'error',
+            );
+            this.closeModal(true);
+          },
+        }),
     );
   }
-
 
   assignReviewer(): void {
     if (!this.selectedManuscript) return;
 
-    if (this.reviewerType === 'internal' && this.internalReviewersList.length === 0) {
-      Swal.fire('No Reviewer', 'Please add at least one internal reviewer.', 'warning');
+    if (
+      this.reviewerType === 'internal' &&
+      this.internalReviewersList.length === 0
+    ) {
+      Swal.fire(
+        'No Reviewer',
+        'Please add at least one internal reviewer.',
+        'warning',
+      );
       return;
     }
-    if (this.reviewerType === 'external' && this.externalReviewersList.length === 0) {
-      Swal.fire('No Reviewer', 'Please add at least one external reviewer.', 'warning');
+    if (
+      this.reviewerType === 'external' &&
+      this.externalReviewersList.length === 0
+    ) {
+      Swal.fire(
+        'No Reviewer',
+        'Please add at least one external reviewer.',
+        'warning',
+      );
       return;
     }
     let finalEmails: string[] = [];
     if (this.reviewerType === 'internal') {
-      finalEmails = this.internalReviewersList.map(r => r.emailId);
+      finalEmails = this.internalReviewersList.map((r) => r.emailId);
     } else {
-      finalEmails = this.externalReviewersList.map(r => r.email);
+      finalEmails = this.externalReviewersList.map((r) => r.email);
     }
 
     this.handleFinalAssignment(finalEmails);
   }
   private handleFinalAssignment(emails: string[]): void {
     const finalAssignedTo = emails.join(',');
-    const { id, journalTitle, manuScript, submissionType, emailId } = this.selectedManuscript!;
+    const { id, journalTitle, manuScript, submissionType, emailId } =
+      this.selectedManuscript!;
 
     const formData = new FormData();
     // Use JournalId from component state
@@ -1586,32 +1759,44 @@ calculateTotalPagesEditor() {
       allowOutsideClick: false,
       didOpen: () => {
         Swal.showLoading();
-      }
+      },
     });
 
     this.subscriptions.add(
-      this.journalWebApiService.AssignNewReviewerForJournal(formData).subscribe({
-        next: (data) => {
-          const result = data.item1?.[0]?.['returnData'];
+      this.journalWebApiService
+        .AssignNewReviewerForJournal(formData)
+        .subscribe({
+          next: (data) => {
+            const result = data.item1?.[0]?.['returnData'];
 
-          Swal.close();
+            Swal.close();
 
-          if (result && result === 'success') {
-            Swal.fire('Reviewers Assigned', 'The assignment was successfully completed.', 'success');
-          } else {
-            const apiMsg = data.item1?.[0]?.['msg'] || 'Reviewer assignment failed on the server.';
-            Swal.fire('Assignment Failed', apiMsg, 'error');
-            // No reload on failure, but need to ensure modal can be manually closed/reopened
-          }
-        },
-        error: (err) => {
-          console.error('API Error (Final Assignment):', err);
+            if (result && result === 'success') {
+              Swal.fire(
+                'Reviewers Assigned',
+                'The assignment was successfully completed.',
+                'success',
+              );
+            } else {
+              const apiMsg =
+                data.item1?.[0]?.['msg'] ||
+                'Reviewer assignment failed on the server.';
+              Swal.fire('Assignment Failed', apiMsg, 'error');
+              // No reload on failure, but need to ensure modal can be manually closed/reopened
+            }
+          },
+          error: (err) => {
+            console.error('API Error (Final Assignment):', err);
 
-          Swal.close();
+            Swal.close();
 
-          Swal.fire('Error', 'Unable to complete the assignment request due to a network or server error.', 'error');
-        }
-      })
+            Swal.fire(
+              'Error',
+              'Unable to complete the assignment request due to a network or server error.',
+              'error',
+            );
+          },
+        }),
     );
   }
   // Helper to control modal visibility manually
@@ -1630,13 +1815,10 @@ calculateTotalPagesEditor() {
     }
   }
 
-
-
   getReviewerNameByEmail(email: string): string {
-    const reviewer = this.reviewerList.find(r => r.emailId === email);
+    const reviewer = this.reviewerList.find((r) => r.emailId === email);
     return reviewer ? reviewer.candidateName : email;
   }
-
 
   assignInternalReviewer(data: any) {
     this.IsUploading = true;
@@ -1671,13 +1853,17 @@ calculateTotalPagesEditor() {
           text: 'Unable to complete the request. Please try again later.',
           icon: 'error',
         });
-      }
+      },
     });
 
-    alert(`Journal ID: ${this.selectedJournalId} assigned to Reviewer ID: ${this.selectedReviewerIds.join(',')}`);
+    alert(
+      `Journal ID: ${this.selectedJournalId} assigned to Reviewer ID: ${this.selectedReviewerIds.join(',')}`,
+    );
 
     // Close modal after success
-    let modal = bootstrap.Modal.getInstance(document.getElementById('assignReviewerModal'));
+    let modal = bootstrap.Modal.getInstance(
+      document.getElementById('assignReviewerModal'),
+    );
     modal.hide();
   }
 
@@ -1708,28 +1894,27 @@ calculateTotalPagesEditor() {
           text: 'Unable to complete the request. Please try again later.',
           icon: 'error',
         });
-      }
+      },
     });
 
     // Close modal
-    const modal = bootstrap.Modal.getInstance(document.getElementById('assignReviewerModal'));
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById('assignReviewerModal'),
+    );
     modal?.hide();
   }
 
-
-  //  Editors login action Data grid start 
+  //  Editors login action Data grid start
 
   columnHeaders: { [key: string]: string } = {
     journalTitle: 'Journal Title',
-    'uploadedOn': 'Uploaded on',
+    uploadedOn: 'Uploaded on',
     editorInChief: 'Author Name',
-    // manuScriptType: 'Manuscript Type', 
+    // manuScriptType: 'Manuscript Type',
     submissionType: 'Submitted Script ',
     fileUrl: 'File Download',
-    journalId: 'Action'
+    journalId: 'Action',
   };
-
-
 
   // 21-feb-25
 
@@ -1756,10 +1941,8 @@ calculateTotalPagesEditor() {
     // submissionType: 'Submitted Script ',
     fileUrl: 'Document',
     reviewerAssigned: 'Action',
-    journalId: 'Delete Action'
+    journalId: 'Delete Action',
   };
-
-
 
   // EditorData: any;
   EditorDataColumns: any;
@@ -1789,30 +1972,39 @@ calculateTotalPagesEditor() {
     // 'Submitted Script ',
     'Document',
     'Action',
-    'Delete Action'
+    'Delete Action',
   ];
-
 
   // Added on 24-feb-25
 
   NewIdForJournal: any;
   extractDetails() {
-    const items = this.JournalDetails.split('#').map((item: string) => item.trim());
+    const items = this.JournalDetails.split('#').map((item: string) =>
+      item.trim(),
+    );
 
-    this.detailsArray = items.map((item: { split: (arg0: string) => { (): any; new(): any; map: { (arg0: (part: any) => any): [any, any]; new(): any; }; }; }) => {
-      const [key, value] = item.split(':').map(part => part.trim());
+    this.detailsArray = items.map(
+      (item: {
+        split: (arg0: string) => {
+          (): any;
+          new (): any;
+          map: { (arg0: (part: any) => any): [any, any]; new (): any };
+        };
+      }) => {
+        const [key, value] = item.split(':').map((part) => part.trim());
 
-      let formattedKey;
-      if (key === 'Journal Id') {
-        // alert(value+"== Journal New Id")
-        this.NewIdForJournal = value;
-      } else {
-        // Add space before uppercase letters and numbers, except the first character
-        formattedKey = key.replace(/([A-Z0-9])/g, ' $1').trim();
-      }
+        let formattedKey;
+        if (key === 'Journal Id') {
+          // alert(value+"== Journal New Id")
+          this.NewIdForJournal = value;
+        } else {
+          // Add space before uppercase letters and numbers, except the first character
+          formattedKey = key.replace(/([A-Z0-9])/g, ' $1').trim();
+        }
 
-      return { key: formattedKey, value };
-    });
+        return { key: formattedKey, value };
+      },
+    );
   }
 
   resetReviewerForm() {
@@ -1826,30 +2018,21 @@ calculateTotalPagesEditor() {
     this.selectedReviewerIds = [];
 
     // Reset external reviewers list
-    this.externalReviewers = [
-      { name: '', email: '', contact: '' }
-    ];
+    this.externalReviewers = [{ name: '', email: '', contact: '' }];
   }
 
-
-
-  externalReviewers: any[] = [
-    { name: '', email: '', contact: '' }
-  ];
+  externalReviewers: any[] = [{ name: '', email: '', contact: '' }];
 
   addExternalReviewer() {
     this.externalReviewers.push({ name: '', email: '', contact: '' });
   }
- 
-
 
   // In your component TypeScript file
   getSelectedReviewers(): string {
     return this.selectedReviewerIds
-      .map(email => this.getReviewerNameByEmail(email))
+      .map((email) => this.getReviewerNameByEmail(email))
       .join(', ');
   }
-
 
   scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1857,17 +2040,15 @@ calculateTotalPagesEditor() {
 
   // added on 31-July-25
 
-
-
   onDeleteAction(rowData: any) {
     this.selectedJournalId = rowData['journalId'];
     this.AssignedById = rowData['emailId'];
     this.RecordId = rowData['id'];
     Swal.fire({
-      title: "Disapproval reason",
+      title: 'Disapproval reason',
       // text: "Disapproval reason",
       input: 'text',
-      showCancelButton: true
+      showCancelButton: true,
     }).then((result) => {
       if (result.value) {
         const Reasons = result.value;
@@ -1882,27 +2063,16 @@ calculateTotalPagesEditor() {
     });
   }
 
-
-
-
   private DisableDuplicateManuscript(formData: FormData) {
-    this.journalWebApiService.UpdateManuscript(formData).subscribe((data: any) => {
-      alert(JSON.stringify(data))
-      if (data.item1[0].msg === 'success') {
-        Swal.fire(
-          ' Action Applied !',
-          '',
-          'success'
-        );
-      } else {
-        Swal.fire(
-          'Action Failed !',
-          '',
-          'error'
-        );
-      }
-    });
+    this.journalWebApiService
+      .UpdateManuscript(formData)
+      .subscribe((data: any) => {
+        alert(JSON.stringify(data));
+        if (data.item1[0].msg === 'success') {
+          Swal.fire(' Action Applied !', '', 'success');
+        } else {
+          Swal.fire('Action Failed !', '', 'error');
+        }
+      });
   }
-
 }
-

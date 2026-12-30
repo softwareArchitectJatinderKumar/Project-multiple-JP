@@ -1,0 +1,171 @@
+<app-topslider></app-topslider>
+<app-journalmenubar></app-journalmenubar>
+<app-journal-inner-menu></app-journal-inner-menu>
+
+<section class="ud-page py-4 px-3 px-lg-4" *ngIf="!isLoginFailed">
+  <div class="container-fluid">
+    <!-- Hero Header -->
+    <div class="page-header-card mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="header-icon">
+            <i class="bi bi-file-earmark-check-fill"></i>
+          </div>
+          <div>
+            <span class="role-badge mb-1">Reviewer Dashboard</span>
+            <h1 class="page-title mb-0">{{ JournalTitle }}</h1>
+            <p class="page-subtitle mb-0">Inspect assigned manuscripts and submit your peer review evaluation</p>
+          </div>
+        </div>
+        <span class="stat-pill" *ngIf="ReviewerData.length > 0">
+          <i class="bi bi-files me-1"></i> Assigned: <strong>{{ ReviewerData.length }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="content-card" *ngIf="ReviewerData.length > 0; else NoData">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle dashboard-table mb-0">
+          <thead>
+            <tr>
+              <th *ngFor="let col of ReviewerdisplayedColumns">{{ ReviewercolumnHeaders[col] }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of paginatedReviewerData">
+              <td *ngFor="let col of ReviewerdisplayedColumns">
+                <ng-container [ngSwitch]="col">
+                  <button *ngSwitchCase="'fileUrl'" class="btn btn-sm btn-brand-dark" title="View File"
+                    (click)="onSelectFileX(row[col])">
+                    <i class="bi bi-file-earmark-text"></i>
+                  </button>
+
+                  <button *ngSwitchCase="'journalId'" class="btn btn-sm btn-outline-brand" title="Submit Review"
+                    (click)="onTakeAction2(row)" data-bs-toggle="modal" data-bs-target="#ReviewerModal">
+                    <i class="bi bi-pencil-square me-1"></i> Review
+                  </button>
+
+                  <span *ngSwitchDefault>{{ row[col] }}</span>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="small text-muted">
+          Page <strong>{{ currentPageReviewer }}</strong> of <strong>{{ totalPagesReviewer }}</strong>
+        </span>
+        <div class="d-flex gap-2">
+          <button (click)="previousPageReviewer()" class="btn btn-sm btn-outline-secondary px-3"
+            [disabled]="currentPageReviewer === 1">
+            <i class="bi bi-chevron-left me-1"></i> Previous
+          </button>
+          <button (click)="nextPageReviewer()" class="btn btn-sm btn-outline-secondary px-3"
+            [disabled]="currentPageReviewer === totalPagesReviewer">
+            Next <i class="bi bi-chevron-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #NoData>
+      <div class="empty-state-card text-center">
+        <div class="empty-icon mx-auto mb-3">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">No Manuscripts Assigned</h2>
+        <p class="text-muted mb-0">There are currently no manuscripts assigned to you for review.</p>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- Reviewer Evaluation Modal -->
+<div class="modal fade" id="ReviewerModal" tabindex="-1" aria-labelledby="ReviewerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content dashboard-modal">
+      <div class="modal-header modal-header-brand">
+        <h5 class="modal-title" id="ReviewerModalLabel">
+          <i class="bi bi-clipboard2-check me-2"></i> Reviewer Evaluation Form
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form (ngSubmit)="submitReviewerForm()">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Recommendation Term</label>
+              <select class="form-select" [(ngModel)]="reviewForm.recommendation" name="recommendation" required>
+                <option value="Minor Revisions">Minor Revisions</option>
+                <option value="Major Revisions">Major Revisions</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Overall Rating</label>
+              <input type="number" class="form-control" [(ngModel)]="reviewForm.rating" name="rating"
+                placeholder="Enter numeric rating" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Transfer Authorization</label>
+              <select class="form-select" [(ngModel)]="reviewForm.transferAuthorization" name="transferAuthorization" required>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Comments to Editor</label>
+            <textarea class="form-control" [(ngModel)]="reviewForm.commentsToEditor" name="commentsToEditor" rows="3"
+              placeholder="Confidential comments for the editor..."></textarea>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+              <i class="bi bi-ui-radios me-2 text-brand"></i> Evaluation Criteria
+            </h6>
+            <div class="row g-3">
+              <div class="col-md-4" *ngFor="let question of reviewForm.questions; let i = index">
+                <div class="question-card h-100">
+                  <label class="form-label fw-semibold small d-block mb-2">{{ question.text }}</label>
+                  <div class="form-check" *ngFor="let option of question.options">
+                    <input class="form-check-input" type="radio" [id]="'ud_rq' + i + '_' + option"
+                      [name]="'question' + i" [value]="option" [(ngModel)]="question.answer" required />
+                    <label class="form-check-label small" [for]="'ud_rq' + i + '_' + option">{{ option }}</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 align-items-start">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Comments to Author <span class="text-danger">*</span></label>
+              <textarea class="form-control" [(ngModel)]="reviewForm.commentsToAuthor" name="commentsToAuthor" rows="4"
+                placeholder="Constructive feedback for the author (min 5 characters)..."></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Accept / Reject</label>
+              <select class="form-select" [(ngModel)]="reviewForm.approvalAction" name="approvalAction" required>
+                <option value="Select">-- Select --</option>
+                <option value="Accept">Accept</option>
+                <option value="Reject">Reject</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer px-0 pb-0 mt-4">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-brand px-4" [disabled]="reviewForm.commentsToAuthor.length < 5">
+              <i class="bi bi-check2-circle me-1"></i> Submit Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
