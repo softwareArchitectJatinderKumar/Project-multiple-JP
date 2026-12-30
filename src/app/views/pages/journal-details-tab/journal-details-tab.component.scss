@@ -1,7 +1,58 @@
 .slimScrollBar {
-    width: 8px !important;
-    right: 2px !important
+  width: 8px !important;
+  right: 2px !important;
 }
-.accordionColor{
-    background-color: #FDFFF7 !important;
+
+.accordionColor {
+  background-color: #FDFFF7 !important;
+}
+
+.journal-details-tabs {
+  .nav-tabs {
+    gap: 0.5rem;
+
+    li a {
+      display: block;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      border: 1px solid #f0d8c0;
+      background: #ffffff;
+      color: #3d3d3d;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #fff6ed;
+        color: #c95f00;
+        border-color: #e77000;
+      }
+
+      &.active {
+        background: #e77000;
+        color: #ffffff;
+        border-color: #e77000;
+        box-shadow: 0 6px 16px rgba(231, 112, 0, 0.2);
+      }
+    }
+  }
+
+  .tab-content {
+    .accordion-item {
+      background: #ffffff;
+      border: 1px solid #f0d8c0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(231, 112, 0, 0.05);
+    }
+
+    .accordion-body {
+      padding: 1.5rem;
+      color: #3d3d3d;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+  }
 }

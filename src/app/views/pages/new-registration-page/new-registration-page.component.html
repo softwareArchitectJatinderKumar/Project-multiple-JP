@@ -2,129 +2,135 @@
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
 
-<div class="row mt-4">
-  <div class="main-heading text-center">
-    <h1>{{this.JournalTitle}}</h1>
-  </div>
-</div>
+<div class="reg-portal-page py-4 px-3">
+  <div class="container">
+    <div class="text-center mb-4" *ngIf="JournalTitle">
+      <h1 class="journal-page-title mb-0">{{ this.JournalTitle }}</h1>
+    </div>
 
-<div class="row w-100 mx-0 auth-page wrapper mt-5">
-  <div class="col-md-12 col-xl-12 mx-auto">
     <div *ngIf="isLoading" class="fullscreen-loader">
       <div class="loader-content">
-        <span class="text-danger fs-3">Processing...</span><br />
-        <div class="spinner-grow text-danger" style="width: 16rem; height: 16rem;" role="status"></div>
+        <div class="spinner-border text-brand mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+        <div class="fw-semibold text-brand fs-5">Processing...</div>
       </div>
     </div>
 
-    <div class="container-fluid" *ngIf="!isLoading">
-      <div class="row">
-        <div class="col-md-6 pe-md-0 d-none d-lg-block" style="height: 40rem;"
-          [ngStyle]="{ 'background-image': 'url(https://www.lpu.in/journals/assets/images/login-left.png)', 'background-repeat': 'no-repeat', 'background-size': 'contain', 'background-position': 'center'}">
+    <div class="reg-card mx-auto" *ngIf="!isLoading">
+      <div class="row g-0">
+        <!-- Left Panel -->
+        <div class="col-lg-4 d-none d-lg-block auth-side-wrapper"
+          [ngStyle]="{ 'background-image': 'url(https://www.lpu.in/journals/assets/images/login-left.png)' }">
+          <div class="auth-side-overlay">
+            <span class="role-badge mb-3">
+              <i class="bi bi-journal-plus me-1"></i>LPU e-Journals
+            </span>
+            <h3 class="text-white fw-bold mb-2">Create Account</h3>
+            <p class="text-white-50 mb-0 small">
+              Register as an Author, Reviewer, or Editor to participate in LPU academic publishing.
+            </p>
+          </div>
         </div>
 
-        <div class="col-md-12 col-lg-6 ps-md-0">
-          <div class="auth-form-wrapper px-4 py-5 p-5">
-            <h2 class="mb-5 mt-4 text-center" style="color: #e47200;">Registration Page</h2>
+        <!-- Right Form Panel -->
+        <div class="col-12 col-lg-8 p-4 p-md-5">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="header-icon">
+              <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <div>
+              <h2 class="reg-title mb-0">Registration Page</h2>
+              <p class="reg-subtitle mb-0">Fill in your details below to create your journal account</p>
+            </div>
+          </div>
 
-            <form [formGroup]="JournalUserAccountForm" (ngSubmit)="Onsubmit()" class="forms-sample">
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label for="CandidateName">Name</label>
-                  <input type="text" id="CandidateName" formControlName="CandidateName" class="form-control"
-                    placeholder="Enter Your Name"
-                    [ngClass]="{'is-invalid': isForm1Submitted && form1['CandidateName'].errors}">
-                  <div *ngIf="JournalUserAccountForm.get('CandidateName')?.invalid && isForm1Submitted" class="text-danger">
-                    <ng-container *ngIf="JournalUserAccountForm.get('CandidateName')?.errors?.['required']">
-                      Please enter your name.
-                    </ng-container>
-                    <ng-container *ngIf="JournalUserAccountForm.get('CandidateName')?.errors?.['invalidName']">
-                      Please enter a valid name (e.g., "Dr. John Doe").
-                    </ng-container>
-                  </div>
+          <form [formGroup]="JournalUserAccountForm" (ngSubmit)="Onsubmit()" class="forms-sample">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="CandidateName" class="form-label">Name</label>
+                <input type="text" id="CandidateName" formControlName="CandidateName" class="form-control"
+                  placeholder="Enter Your Name"
+                  [ngClass]="{'is-invalid': isForm1Submitted && form1['CandidateName'].errors}">
+                <div *ngIf="JournalUserAccountForm.get('CandidateName')?.invalid && isForm1Submitted" class="invalid-msg mt-1">
+                  <ng-container *ngIf="JournalUserAccountForm.get('CandidateName')?.errors?.['required']">
+                    Please enter your name.
+                  </ng-container>
+                  <ng-container *ngIf="JournalUserAccountForm.get('CandidateName')?.errors?.['invalidName']">
+                    Please enter a valid name (e.g., "Dr. John Doe").
+                  </ng-container>
                 </div>
-                
+              </div>
 
-                <div class="col-md-6 mb-3">
-                  <label for="EmailId">Email</label>
-                  <input type="email" id="EmailId" formControlName="EmailId" class="form-control"
-                    placeholder="Enter Email" [ngClass]="{'is-invalid': isForm1Submitted && form1['EmailId'].errors}">
-                  <div
-                    *ngIf="JournalUserAccountForm.get('EmailId')?.invalid && JournalUserAccountForm.get('EmailId')?.touched"
-                    class="text-danger">
-                    Please enter a valid EmailId.
-                  </div>
+              <div class="col-md-6">
+                <label for="EmailId" class="form-label">Email</label>
+                <input type="email" id="EmailId" formControlName="EmailId" class="form-control"
+                  placeholder="Enter Email" [ngClass]="{'is-invalid': isForm1Submitted && form1['EmailId'].errors}">
+                <div *ngIf="JournalUserAccountForm.get('EmailId')?.invalid && JournalUserAccountForm.get('EmailId')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid EmailId.
                 </div>
-                <div class="col-md-6 mb-3">
-                  <label for="InstituteName">Organization</label>
-                  <input type="text" id="InstituteName" formControlName="InstituteName" class="form-control"
-                    placeholder="Enter Organization Name"
-                    [ngClass]="{'is-invalid': isForm1Submitted && form1['InstituteName'].errors}">
-                  <div
-                    *ngIf="JournalUserAccountForm.get('InstituteName')?.invalid && JournalUserAccountForm.get('InstituteName')?.touched"
-                    class="text-danger">
-                    Please enter a valid Organization.
-                  </div>
+              </div>
 
+              <div class="col-md-6">
+                <label for="InstituteName" class="form-label">Organization</label>
+                <input type="text" id="InstituteName" formControlName="InstituteName" class="form-control"
+                  placeholder="Enter Organization Name"
+                  [ngClass]="{'is-invalid': isForm1Submitted && form1['InstituteName'].errors}">
+                <div *ngIf="JournalUserAccountForm.get('InstituteName')?.invalid && JournalUserAccountForm.get('InstituteName')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid Organization.
                 </div>
+              </div>
 
-                <div class="col-md-6 mb-3">
-                  <label for="DepartmentName">Department</label>
-                  <input type="text" id="DepartmentName" formControlName="DepartmentName" class="form-control"
-                    placeholder="Enter Department Name"
-                    [ngClass]="{'is-invalid': isForm1Submitted && form1['DepartmentName'].errors}">
-                  <div
-                    *ngIf="JournalUserAccountForm.get('DepartmentName')?.invalid && JournalUserAccountForm.get('DepartmentName')?.touched"
-                    class="text-danger">
-                    Please enter a valid DepartmentName.
-                  </div>
-
+              <div class="col-md-6">
+                <label for="DepartmentName" class="form-label">Department</label>
+                <input type="text" id="DepartmentName" formControlName="DepartmentName" class="form-control"
+                  placeholder="Enter Department Name"
+                  [ngClass]="{'is-invalid': isForm1Submitted && form1['DepartmentName'].errors}">
+                <div *ngIf="JournalUserAccountForm.get('DepartmentName')?.invalid && JournalUserAccountForm.get('DepartmentName')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid DepartmentName.
                 </div>
+              </div>
 
-                <div class="col-md-6 mb-3">
-                  <label for="Designation">Designation</label>
-                  <input type="text" id="Designation" formControlName="Designation" class="form-control"
-                    placeholder="Designation"
-                    [ngClass]="{'is-invalid': isForm1Submitted && form1['Designation'].errors}">
-                  <div
-                    *ngIf="JournalUserAccountForm.get('Designation')?.invalid && JournalUserAccountForm.get('Designation')?.touched"
-                    class="text-danger">
-                    Please enter a valid Designation.
-                  </div>
+              <div class="col-md-6">
+                <label for="Designation" class="form-label">Designation</label>
+                <input type="text" id="Designation" formControlName="Designation" class="form-control"
+                  placeholder="Designation"
+                  [ngClass]="{'is-invalid': isForm1Submitted && form1['Designation'].errors}">
+                <div *ngIf="JournalUserAccountForm.get('Designation')?.invalid && JournalUserAccountForm.get('Designation')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid Designation.
+                </div>
+              </div>
 
+              <div class="col-md-6">
+                <label for="MobileNumber" class="form-label">Mobile With Country Code</label>
+                <div class="d-flex gap-2">
+                  <input type="text" id="CountryCode" formControlName="CountryCode"
+                    class="form-control country-code-input" placeholder="+91"
+                    [ngClass]="{'is-invalid': isForm1Submitted && form1['CountryCode'].errors}">
+                  <input type="number" id="MobileNumber" formControlName="MobileNumber"
+                    class="form-control" placeholder="Enter Mobile No."
+                    [ngClass]="{'is-invalid': isForm1Submitted && form1['MobileNumber'].errors}">
                 </div>
-                <div class="col-md-6 mb-3">
-                  <label for="MobileNumber">Mobile With Country Code</label>
-                  <div class="input-group">
-                    <div class="col-md-2 me-3"><input type="text" id="CountryCode" formControlName="CountryCode"
-                        class="form-control" placeholder="+1"
-                        [ngClass]="{'is-invalid': isForm1Submitted && form1['CountryCode'].errors}">
-                      <div
-                        *ngIf="JournalUserAccountForm.get('CountryCode')?.invalid && JournalUserAccountForm.get('CountryCode')?.touched"
-                        class="text-danger"></div>
-                    </div>
-                    <div class="col-md-9"><input type="number" id="MobileNumber" formControlName="MobileNumber"
-                        class="form-control" placeholder="Enter Mobile No."
-                        [ngClass]="{'is-invalid': isForm1Submitted && form1['MobileNumber'].errors}">
-                    </div>
-                  </div>
-                  <div
-                    *ngIf="JournalUserAccountForm.get('MobileNumber')?.invalid && JournalUserAccountForm.get('MobileNumber')?.touched"
-                    class="text-danger">
-                    Please enter a valid mobile number (with country code).
-                  </div>
+                <div *ngIf="JournalUserAccountForm.get('MobileNumber')?.invalid && JournalUserAccountForm.get('MobileNumber')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid mobile number (with country code).
                 </div>
-                <div class="col-md-6 mb-3  ">
-                  <label for="UserRole">Login Role</label>
+              </div>
+
+              <div class="col-md-12">
+                <label for="UserRole" class="form-label">Login Role</label>
+                <div class="custom-dropdown position-relative">
                   <div class="dropdown-box" (click)="toggleDropdown($event)" tabindex="0">
-                    <div class="selected-items ">
-                      <span *ngIf="selectedRoles.length === 0" class="selected-role">Select Login Role</span>
+                    <div class="selected-items">
+                      <span *ngIf="selectedRoles.length === 0" class="placeholder-text">Select Login Role</span>
                       <span *ngFor="let role of selectedRoles" class="selected-role">
                         {{ getRoleLabel(role) }}
-                        <span class="remove-role" (click)="removeRole($event, role)">x</span>
+                        <span class="remove-role" (click)="removeRole($event, role)">&times;</span>
                       </span>
                     </div>
-                    <div class="dropdown-icon">&#9662;</div>
+                    <div class="dropdown-icon"><i class="bi bi-chevron-down"></i></div>
                   </div>
 
                   <div class="dropdown-options" *ngIf="dropdownOpen">
@@ -133,87 +139,78 @@
                       {{ role.label }}
                     </div>
                   </div>
-                
-                  <div *ngIf="
-                          (form1['UserRole'].touched || isForm1Submitted) &&
-                          form1['UserRole'].errors?.['invalidRole']
-                        " class="text-danger">
-                    Please select at least one valid user role.
-                  </div>
                 </div>
-
-
-                <div class="col-md-12 mb-3">
-                  <label for="Address">Address</label>
-                  <textarea id="Address" formControlName="Address" class="form-control" required
-                    placeholder="Enter Address"
-                    [ngClass]="{'is-invalid': isForm1Submitted && form1['Address'].errors}"></textarea>
-
-                  <div
-                    *ngIf="JournalUserAccountForm.get('Address')?.invalid && JournalUserAccountForm.get('Address')?.touched"
-                    class="text-danger">
-                    Please enter a valid Address.
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label for="Password">Password</label>
-                  <div class="input-group">
-                    <input [type]="showPassword ? 'text' : 'password'" id="Password" formControlName="Password"
-                      class="form-control" placeholder="Enter Password"
-                      [ngClass]="{'is-invalid': isForm1Submitted && JournalUserAccountForm.get('Password')?.errors}">
-                    <span class="input-group-text" style="cursor: pointer;" (click)="showPassword = !showPassword">
-                      <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
-                    </span>
-                  </div>
-                  <div
-                    *ngIf="JournalUserAccountForm.get('Password')?.invalid && JournalUserAccountForm.get('Password')?.touched"
-                    class="text-danger">
-                    Please enter a valid Password.
-                  </div>
-                </div>
-
-
-                <div class="col-md-6 mb-3">
-                  <label for="ConfirmPassword">Confirm Password</label>
-                  <div class="input-group">
-                    <input [type]="showConfirmPassword ? 'text' : 'password'" id="ConfirmPassword"
-                      formControlName="ConfirmPassword" class="form-control" placeholder="Confirm Password"
-                      [ngClass]="{'is-invalid': isForm1Submitted && (JournalUserAccountForm.get('ConfirmPassword')?.errors || JournalUserAccountForm.errors?.['mismatch'])}">
-                    <span class="input-group-text" style="cursor: pointer;"
-                      (click)="showConfirmPassword = !showConfirmPassword">
-                      <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
-                    </span>
-                  </div>
-                  <div
-                    *ngIf="JournalUserAccountForm.get('ConfirmPassword')?.invalid && JournalUserAccountForm.get('ConfirmPassword')?.touched"
-                    class="text-danger">
-                    Please confirm your password.
-                  </div>
-                  <div
-                    *ngIf="JournalUserAccountForm.errors?.['mismatch'] && (JournalUserAccountForm.get('ConfirmPassword')?.touched || isForm1Submitted)"
-                    class="text-danger">
-                    Passwords do not match.
-                  </div>
-                </div>
-
-
-                <div class="row">
-                  <div class="col-md-4 mb-3">
-                    <button type="submit" class="btn btn-danger" [disabled]="JournalUserAccountForm.invalid">Signup</button>
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <button type="button" (click)="OnReset()" class="btn btn-outline-danger">Reset</button>
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <button type="submit" class="btn btn-outline-danger"
-                      (click)="VisitUrl(BookId, name, 'ExternalLogin')">Login </button>
-                  </div>
+                <div *ngIf="(form1['UserRole'].touched || isForm1Submitted) && form1['UserRole'].errors?.['invalidRole']"
+                  class="invalid-msg mt-1">
+                  Please select at least one valid user role.
                 </div>
               </div>
-            </form>
 
-          </div>
+              <div class="col-md-12">
+                <label for="Address" class="form-label">Address</label>
+                <textarea id="Address" formControlName="Address" class="form-control" rows="2" required
+                  placeholder="Enter Address"
+                  [ngClass]="{'is-invalid': isForm1Submitted && form1['Address'].errors}"></textarea>
+                <div *ngIf="JournalUserAccountForm.get('Address')?.invalid && JournalUserAccountForm.get('Address')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid Address.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="Password" class="form-label">Password</label>
+                <div class="input-group">
+                  <input [type]="showPassword ? 'text' : 'password'" id="Password" formControlName="Password"
+                    class="form-control" placeholder="Enter Password"
+                    [ngClass]="{'is-invalid': isForm1Submitted && JournalUserAccountForm.get('Password')?.errors}">
+                  <button type="button" class="btn btn-outline-warm" (click)="showPassword = !showPassword">
+                    <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <div *ngIf="JournalUserAccountForm.get('Password')?.invalid && JournalUserAccountForm.get('Password')?.touched"
+                  class="invalid-msg mt-1">
+                  Please enter a valid Password.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="ConfirmPassword" class="form-label">Confirm Password</label>
+                <div class="input-group">
+                  <input [type]="showConfirmPassword ? 'text' : 'password'" id="ConfirmPassword"
+                    formControlName="ConfirmPassword" class="form-control" placeholder="Confirm Password"
+                    [ngClass]="{'is-invalid': isForm1Submitted && (JournalUserAccountForm.get('ConfirmPassword')?.errors || JournalUserAccountForm.errors?.['mismatch'])}">
+                  <button type="button" class="btn btn-outline-warm" (click)="showConfirmPassword = !showConfirmPassword">
+                    <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <div *ngIf="JournalUserAccountForm.get('ConfirmPassword')?.invalid && JournalUserAccountForm.get('ConfirmPassword')?.touched"
+                  class="invalid-msg mt-1">
+                  Please confirm your password.
+                </div>
+                <div *ngIf="JournalUserAccountForm.errors?.['mismatch'] && (JournalUserAccountForm.get('ConfirmPassword')?.touched || isForm1Submitted)"
+                  class="invalid-msg mt-1">
+                  Passwords do not match.
+                </div>
+              </div>
+
+              <div class="col-12 pt-2">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-brand px-4 py-2" [disabled]="JournalUserAccountForm.invalid">
+                    <i class="bi bi-person-check me-2"></i>Signup
+                  </button>
+                  <button type="button" (click)="OnReset()" class="btn btn-outline-warm px-4 py-2">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                  </button>
+                  <button type="button" class="btn btn-outline-brand px-4 py-2 ms-sm-auto"
+                    (click)="VisitUrl(BookId, name, 'ExternalLogin')">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Back to Login
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
       </div>
     </div>
   </div>
+</div>

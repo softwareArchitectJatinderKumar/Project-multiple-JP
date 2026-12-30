@@ -1,211 +1,272 @@
 <app-topslider></app-topslider>
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
-<!-- <app-EDEditorHeader></app-EDEditorHeader> -->
 
-<section>
-    <div class="container" *ngIf="LoadingData==false ; else NoDataFound">
-        <div class="row">
-            <div class="col-md-12 mb-3">
-                <div class="main-heading">
-                    <h1>
-                        {{this.name}}
-                    </h1>
-                </div>
-                <div class="sub-heading">
-                    <h3>Editorial Board</h3>
-                </div>
-            </div>
-        </div>
-        <div class="accordion accordion-flush editorial-accordian" id="accordionFlushExample">
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingOne">
-                    <button class="accordion-button accordionColor" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
-                        Editor in Chief
-                    </button>
-                </h2>
-                <div id="flush-collapseOne" class="accordion-collapse collapse show" aria-labelledby="flush-headingOne"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body accordionColor ">
-                        <div class="row" *ngIf="EditorInChief?.length>0 ; else noEditorChief">
-                        <!-- <div class="row" *ngIf="EditorInChief != null; else noEditorChief"> -->
-                            <div class="col-md-6" *ngFor="let CEditor of EditorInChief">
-                                <div class="sect-president">
-                                    <h3>{{ CEditor.editorName }} </h3>
-                                    <h4>{{ CEditor.designation }}</h4>
-                                    <p>
-                                        <!-- {{ CEditor.department }} <br /> -->
-                                        {{ CEditor.editorAddress}} <br />
-                                    <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{CEditor.email }}</a></p>
-                                </div>
-                            </div>
-                        </div>
-                        <ng-template #noEditorChief>
-                            <p class="fs-4 text-danger text-center "> No Record Found! </p>
-                        </ng-template>
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingTwo">
-                    <button class="accordion-button accordionColor  collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
-                        Managing Editor
-                    </button>
-                </h2>
-                <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body accordionColor ">
-                        <div class="row" *ngIf="ManagingEditor?.length>0  ;else noMeditor">
-                        <!-- <div class="row" *ngIf="ManagingEditor != null ;else noMeditor"> -->
-                            <div class="col-md-6" *ngFor="let MEditor of ManagingEditor">
-                                <div class="sect-president">
-                                    <h3>{{ MEditor.editorName }} </h3>
-                                    <h4>{{ MEditor.designation }}</h4>
-                                    <p>
-                                        <!-- {{ MEditor.department }} <br /> -->
-                                        {{ MEditor.editorAddress}} <br />
-                                    <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{MEditor.email }}</a></p>
-                                </div>
-                            </div>
-                        </div>
-                        <ng-template #noMeditor>
-                            <p class="fs-2 text-danger text-center "> No Record Found! </p>
-                        </ng-template>
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingThree">
-                    <button class="accordion-button accordionColor  collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
-                        Associate Editors
-                    </button>
-                </h2>
-                <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body accordionColor ">
-                        <div class="row" *ngIf="AssociateEditor?.length>0 ;else noAssociateEditor">
-                        <!-- <div class="row" *ngIf="AssociateEditor != null ;else noAssociateEditor"> -->
-                            <div class="col-md-6" *ngFor="let AEditor of AssociateEditor">
-                                <div class="sect-president">
-                                    <h3>{{ AEditor.editorName }} </h3>
-                                    <h4>{{ AEditor.designation }}</h4>
-                                    <p>
-                                        <!-- {{ AEditor.department }} <br /> -->
-                                    <p [innerHTML]="AEditor.editorAddress"></p> <br />
-                                    <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{AEditor.email }}</a></p>
-                                </div>
-                            </div>
-                        </div>
-                        <ng-template #noAssociateEditor>
-                            <p class="fs-4 text-danger text-center "> No Record Found! </p>
-                        </ng-template>
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingFour">
-                    <button class="accordion-button accordionColor  collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
-                        Editorial board members <span class="small-heading">National</span>
-                    </button>
-                </h2>
-                <div id="flush-collapseFour" class="accordion-collapse collapse" aria-labelledby="flush-headingFour"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body accordionColor ">
-                        <div class="row" *ngIf="EditorialboardmembersNational?.length>0 ;else noEditorialboardmembersNational">
-                        <!-- <div class="row" *ngIf="EditorialboardmembersNational != null ;else noEditorialboardmembersNational"> -->
-                            <div class="col-md-6" *ngFor="let national of EditorialboardmembersNational">
-                                <div class="sect-president">
-                                    <h3>{{ national.editorName }} </h3>
-                                    <h4>{{ national.editorDesignation }}</h4>
-                                    <p>
-                                        <!-- {{ national.department }} <br /> </p> -->
-                                    <p [innerHTML]="national.editorAddress"></p>
-
-                                    <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{national.email }}</a></p>
-                                </div>
-                            </div>
-                        </div>
-                        <ng-template #noEditorialboardmembersNational>
-                            <p class="fs-4 text-danger text-center "> No Record Found! </p>
-                        </ng-template>
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingFive">
-                    <button class="accordion-button accordionColor  collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseFive" aria-expanded="false" aria-controls="flush-collapseFive">
-                        Editorial board members <span class="small-heading">International</span>
-                    </button>
-                </h2>
-                <div id="flush-collapseFive" class="accordion-collapse collapse" aria-labelledby="flush-headingFive"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body accordionColor ">
-                        <div class="row" *ngIf="EditorialboardmembersInterNational?.length>0 ;else noEditorialboardmembersInterNational"> 
-                        <!-- <div class="row" *ngIf="EditorialboardmembersInterNational!=null ;else noEditorialboardmembersInterNational"> -->
-                            <div class="col-md-6" *ngFor="let International of EditorialboardmembersInterNational">
-                                <div class="sect-president">
-                                    <h3>{{ International.editorName }} </h3>
-                                    <h4>{{ International.editorDesignation }}</h4>
-                                    <p>
-                                        <!-- {{ International.department }} <br /></p> -->
-                                    <p [innerHTML]="International.editorAddress"></p>
-                                    <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{International.email }}</a>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <ng-template #noEditorialboardmembersInterNational>
-                            <p class="fs-4 text-danger text-center "> No Record Found! </p>
-                        </ng-template>
-                    </div>
-                </div>
-            </div>
-            <!-- <div class="accordion-item">
-                <h2 class="accordion-header" id="flush-headingSix">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#flush-collapseSix" aria-expanded="false" aria-controls="flush-collapseSix">
-                        Reviewers
-                    </button>
-                </h2>
-                <div id="flush-collapseSix" class="accordion-collapse collapse" aria-labelledby="flush-headingSix"
-                    data-bs-parent="#accordionFlushExample">
-                    <div class="accordion-body">
-                        <ul class="review-list" *ngIf="EditorialboardmembersReviews?.length>0; else noReviewers">
-                            <li *ngFor="let reviewer of EditorialboardmembersReviews">
-                                <h4>{{ reviewer.editorName }} </h4>
-                                <span>{{ reviewer.department}}</span> 
-                                <p [innerHTML]="reviewer.editorAddress"></p>
-                                <p><strong>Email: &nbsp;&nbsp;&nbsp;&nbsp;</strong> <a>{{reviewer.email }}</a></p>
-                            </li>
-                        </ul>
-                    </div>
-                    <ng-template #noReviewers>
-                        <p class="fs-4 text-danger text-center "> No Record Found! </p>
-                    </ng-template>
-                </div>
-            </div> -->
-        </div>
+<section class="eb-page py-4 py-md-5 px-3">
+  <div class="container" *ngIf="LoadingData == false; else NoDataFound">
+    <!-- Hero Header -->
+    <div class="eb-header-card mb-4">
+      <span class="eb-eyebrow">
+        <i class="bi bi-journal-bookmark-fill me-1"></i>Editorial Leadership
+      </span>
+      <h1 class="eb-journal-title mt-2 mb-1">{{ this.name }}</h1>
+      <p class="eb-subtitle mb-0">Editorial Board Members &amp; Academic Advisors</p>
     </div>
-    <ng-template #NoDataFound>
-        <div id="ServerError">
-            <div class="col-sm-12 mt-5 mb-5"
-                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                <div class="d-flex justify-content-center align-item-center mt-5 ">
-                    <span class="text-danger fs-3">Loading Data .. </span><br />
-                    <div class="spinner-grow text-danger tex-center mb-5" style=" width: 14rem; height: 14rem;"
-                        role="status">
+
+    <!-- Editorial Board Accordion -->
+    <div class="accordion eb-accordion" id="accordionFlushExample">
+      <!-- 1. Editor in Chief -->
+      <div class="accordion-item eb-item">
+        <h2 class="accordion-header" id="flush-headingOne">
+          <button class="accordion-button eb-btn" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseOne" aria-expanded="true" aria-controls="flush-collapseOne">
+            <span class="eb-section-icon"><i class="bi bi-award-fill"></i></span>
+            <span class="eb-section-title">Editor in Chief</span>
+            <span class="eb-count-pill ms-auto me-3" *ngIf="EditorInChief?.length > 0">
+              {{ EditorInChief.length }} {{ EditorInChief.length === 1 ? 'Member' : 'Members' }}
+            </span>
+          </button>
+        </h2>
+        <div id="flush-collapseOne" class="accordion-collapse collapse show" aria-labelledby="flush-headingOne"
+          data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body eb-body">
+            <div class="row g-3" *ngIf="EditorInChief?.length > 0; else noEditorChief">
+              <div class="col-md-6" *ngFor="let CEditor of EditorInChief">
+                <div class="eb-member-card h-100">
+                  <div class="eb-member-top">
+                    <div class="eb-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <h3 class="eb-member-name mb-1">{{ CEditor.editorName }}</h3>
+                      <span class="eb-member-role">{{ CEditor.designation }}</span>
                     </div>
+                  </div>
+                  <div class="eb-member-body">
+                    <div class="eb-detail-row" *ngIf="CEditor.editorAddress">
+                      <i class="bi bi-geo-alt-fill"></i>
+                      <span>{{ CEditor.editorAddress }}</span>
+                    </div>
+                    <div class="eb-detail-row eb-email-row" *ngIf="CEditor.email">
+                      <i class="bi bi-envelope-fill"></i>
+                      <a [href]="'mailto:' + CEditor.email">{{ CEditor.email }}</a>
+                    </div>
+                  </div>
                 </div>
+              </div>
             </div>
+            <ng-template #noEditorChief>
+              <div class="eb-empty-state">
+                <i class="bi bi-people"></i>
+                <span>No Record Found!</span>
+              </div>
+            </ng-template>
+          </div>
         </div>
-    </ng-template>
+      </div>
 
+      <!-- 2. Managing Editor -->
+      <div class="accordion-item eb-item">
+        <h2 class="accordion-header" id="flush-headingTwo">
+          <button class="accordion-button eb-btn collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+            <span class="eb-section-icon"><i class="bi bi-person-badge-fill"></i></span>
+            <span class="eb-section-title">Managing Editor</span>
+            <span class="eb-count-pill ms-auto me-3" *ngIf="ManagingEditor?.length > 0">
+              {{ ManagingEditor.length }} {{ ManagingEditor.length === 1 ? 'Member' : 'Members' }}
+            </span>
+          </button>
+        </h2>
+        <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo"
+          data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body eb-body">
+            <div class="row g-3" *ngIf="ManagingEditor?.length > 0; else noMeditor">
+              <div class="col-md-6" *ngFor="let MEditor of ManagingEditor">
+                <div class="eb-member-card h-100">
+                  <div class="eb-member-top">
+                    <div class="eb-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <h3 class="eb-member-name mb-1">{{ MEditor.editorName }}</h3>
+                      <span class="eb-member-role">{{ MEditor.designation }}</span>
+                    </div>
+                  </div>
+                  <div class="eb-member-body">
+                    <div class="eb-detail-row" *ngIf="MEditor.editorAddress">
+                      <i class="bi bi-geo-alt-fill"></i>
+                      <span>{{ MEditor.editorAddress }}</span>
+                    </div>
+                    <div class="eb-detail-row eb-email-row" *ngIf="MEditor.email">
+                      <i class="bi bi-envelope-fill"></i>
+                      <a [href]="'mailto:' + MEditor.email">{{ MEditor.email }}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-template #noMeditor>
+              <div class="eb-empty-state">
+                <i class="bi bi-people"></i>
+                <span>No Record Found!</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
+      <!-- 3. Associate Editors -->
+      <div class="accordion-item eb-item">
+        <h2 class="accordion-header" id="flush-headingThree">
+          <button class="accordion-button eb-btn collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+            <span class="eb-section-icon"><i class="bi bi-people-fill"></i></span>
+            <span class="eb-section-title">Associate Editors</span>
+            <span class="eb-count-pill ms-auto me-3" *ngIf="AssociateEditor?.length > 0">
+              {{ AssociateEditor.length }} {{ AssociateEditor.length === 1 ? 'Member' : 'Members' }}
+            </span>
+          </button>
+        </h2>
+        <div id="flush-collapseThree" class="accordion-collapse collapse" aria-labelledby="flush-headingThree"
+          data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body eb-body">
+            <div class="row g-3" *ngIf="AssociateEditor?.length > 0; else noAssociateEditor">
+              <div class="col-md-6" *ngFor="let AEditor of AssociateEditor">
+                <div class="eb-member-card h-100">
+                  <div class="eb-member-top">
+                    <div class="eb-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <h3 class="eb-member-name mb-1">{{ AEditor.editorName }}</h3>
+                      <span class="eb-member-role">{{ AEditor.designation }}</span>
+                    </div>
+                  </div>
+                  <div class="eb-member-body">
+                    <div class="eb-detail-row" *ngIf="AEditor.editorAddress">
+                      <i class="bi bi-geo-alt-fill"></i>
+                      <div [innerHTML]="AEditor.editorAddress"></div>
+                    </div>
+                    <div class="eb-detail-row eb-email-row" *ngIf="AEditor.email">
+                      <i class="bi bi-envelope-fill"></i>
+                      <a [href]="'mailto:' + AEditor.email">{{ AEditor.email }}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-template #noAssociateEditor>
+              <div class="eb-empty-state">
+                <i class="bi bi-people"></i>
+                <span>No Record Found!</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
+      <!-- 4. Editorial Board Members - National -->
+      <div class="accordion-item eb-item">
+        <h2 class="accordion-header" id="flush-headingFour">
+          <button class="accordion-button eb-btn collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
+            <span class="eb-section-icon"><i class="bi bi-geo-alt-fill"></i></span>
+            <span class="eb-section-title">Editorial Board Members</span>
+            <span class="eb-region-tag ms-2">National</span>
+            <span class="eb-count-pill ms-auto me-3" *ngIf="EditorialboardmembersNational?.length > 0">
+              {{ EditorialboardmembersNational.length }} {{ EditorialboardmembersNational.length === 1 ? 'Member' : 'Members' }}
+            </span>
+          </button>
+        </h2>
+        <div id="flush-collapseFour" class="accordion-collapse collapse" aria-labelledby="flush-headingFour"
+          data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body eb-body">
+            <div class="row g-3" *ngIf="EditorialboardmembersNational?.length > 0; else noEditorialboardmembersNational">
+              <div class="col-md-6" *ngFor="let national of EditorialboardmembersNational">
+                <div class="eb-member-card h-100">
+                  <div class="eb-member-top">
+                    <div class="eb-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <h3 class="eb-member-name mb-1">{{ national.editorName }}</h3>
+                      <span class="eb-member-role">{{ national.editorDesignation }}</span>
+                    </div>
+                  </div>
+                  <div class="eb-member-body">
+                    <div class="eb-detail-row" *ngIf="national.editorAddress">
+                      <i class="bi bi-geo-alt-fill"></i>
+                      <div [innerHTML]="national.editorAddress"></div>
+                    </div>
+                    <div class="eb-detail-row eb-email-row" *ngIf="national.email">
+                      <i class="bi bi-envelope-fill"></i>
+                      <a [href]="'mailto:' + national.email">{{ national.email }}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-template #noEditorialboardmembersNational>
+              <div class="eb-empty-state">
+                <i class="bi bi-people"></i>
+                <span>No Record Found!</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
-<!-- <app-journalfooter></app-journalfooter> -->
+      <!-- 5. Editorial Board Members - International -->
+      <div class="accordion-item eb-item">
+        <h2 class="accordion-header" id="flush-headingFive">
+          <button class="accordion-button eb-btn collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#flush-collapseFive" aria-expanded="false" aria-controls="flush-collapseFive">
+            <span class="eb-section-icon"><i class="bi bi-globe2"></i></span>
+            <span class="eb-section-title">Editorial Board Members</span>
+            <span class="eb-region-tag ms-2">International</span>
+            <span class="eb-count-pill ms-auto me-3" *ngIf="EditorialboardmembersInterNational?.length > 0">
+              {{ EditorialboardmembersInterNational.length }} {{ EditorialboardmembersInterNational.length === 1 ? 'Member' : 'Members' }}
+            </span>
+          </button>
+        </h2>
+        <div id="flush-collapseFive" class="accordion-collapse collapse" aria-labelledby="flush-headingFive"
+          data-bs-parent="#accordionFlushExample">
+          <div class="accordion-body eb-body">
+            <div class="row g-3" *ngIf="EditorialboardmembersInterNational?.length > 0; else noEditorialboardmembersInterNational">
+              <div class="col-md-6" *ngFor="let International of EditorialboardmembersInterNational">
+                <div class="eb-member-card h-100">
+                  <div class="eb-member-top">
+                    <div class="eb-avatar"><i class="bi bi-person-fill"></i></div>
+                    <div>
+                      <h3 class="eb-member-name mb-1">{{ International.editorName }}</h3>
+                      <span class="eb-member-role">{{ International.editorDesignation }}</span>
+                    </div>
+                  </div>
+                  <div class="eb-member-body">
+                    <div class="eb-detail-row" *ngIf="International.editorAddress">
+                      <i class="bi bi-geo-alt-fill"></i>
+                      <div [innerHTML]="International.editorAddress"></div>
+                    </div>
+                    <div class="eb-detail-row eb-email-row" *ngIf="International.email">
+                      <i class="bi bi-envelope-fill"></i>
+                      <a [href]="'mailto:' + International.email">{{ International.email }}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-template #noEditorialboardmembersInterNational>
+              <div class="eb-empty-state">
+                <i class="bi bi-people"></i>
+                <span>No Record Found!</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Template -->
+  <ng-template #NoDataFound>
+    <div class="container">
+      <div class="eb-loader-card text-center mx-auto">
+        <div class="spinner-border text-brand mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+        <h5 class="mb-1 fw-semibold text-dark">Loading Editorial Board</h5>
+        <p class="text-muted small mb-0">Please wait while we fetch the member directory...</p>
+      </div>
+    </div>
+  </ng-template>
+</section>

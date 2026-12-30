@@ -1,126 +1,109 @@
-.auth-page {
-    .auth-side-wrapper {
-      width: 100%;
-      height: 100%;
-      background-size: contain;
-      background-position: center; /* Center the image */
-      background-repeat: no-repeat; /* Prevent the image from repeating */
-    }
+.reg-portal-page {
+  min-height: 100vh;
+  background-color: #FDFFF7;
+}
+
+.reg-card {
+  max-width: 920px;
+  background: #ffffff;
+  border: 1px solid #f0d8c0;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(231, 112, 0, 0.08);
+}
+
+.border-warm {
+  border-color: #ece3d8 !important;
+}
+
+.reg-title {
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f1f1f;
+
+  span {
+    color: #e77000;
   }
-  
-.personal
-{
-    height:2.5rem;
-    width:76.875rem;
-    background-color: brown;
-    color:white;
-    /* margin-left:3.123rem; */
-    margin-top:0.625rem;
-}
-.box
-{
-    height:autorem;
-    width:76.875rem;
-    /* margin-left:3.125rem; */
-    border-style: outset;
-    margin-top:0rem;
-   
-}
-h4{
-    // margin-left:31.25rem;
-    padding:0.625rem;
-}
-.field
-{
-    display: inline-flex;
-    margin-left: 12.5rem;
-    margin-top: 1rem;/*1px;*/
-    width:50rem;;
-    height: 5rem;
-}
-label{
-    font-weight: bold;
-    color:brown;
-    // width:10rem;
-}
-.details
-{
-    width:21.875rem;
-    margin-left:2.5rem;
-   
-}
-input{
-    border-style: outset;
-    box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
-}
-select{
-    border-style: outset;
-    box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
 }
 
-.btt
-{
-    width:21rem;
-    margin-top:3.25rem;
-    margin-left: 27.5rem;
-    margin-bottom: 1rem;
-   
-   
-}
-button{
-    background-color: #fd6c04!important;
-    color:white;
-    margin-top: 0rem;
-    box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
-    margin-left: 0.5rem;
-}
-button:hover
-{
-    background-color: brown!important;
-    color:white;
-}
-.login
-{
-    height:2rem;
-    width:72rem;
-    background-color: brown;
-    color:white;
-    margin-left:1.5rem;
-    margin-top:1rem;
-    padding-bottom: 0.1rem;
-}
-.login>h4{
-    // margin-left:28rem;
-    padding:auto;
-}
-.Credential
-{
- margin-left:17rem;
- display: inline-flex;
- width:50rem;
- padding: 0.5rem;
-
-}
-.Credential input
-{
-    margin-left:8rem;
-    width:50rem;
-    
-   
-}
-.Credential>select
-{
-    margin-left:8rem;
-   
-}
-.Credential label{
-    font-weight: bold;
-    color:brown;
-    width:15rem;
+.reg-subtitle {
+  font-size: 0.88rem;
+  color: #525252;
 }
 
+.form-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #3d3d3d;
+  margin-bottom: 0.3rem;
+}
 
-.user
-{
-    margin-top:1rem;
+.form-control {
+  border-color: #dfd3c5;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.9rem;
+
+  &:focus {
+    border-color: #e77000;
+    box-shadow: 0 0 0 0.2rem rgba(231, 112, 0, 0.16);
+  }
+}
+
+.radio-group-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #f0d8c0;
+  background: #fff6ed;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #3d3d3d;
+  cursor: pointer;
+
+  input {
+    accent-color: #e77000;
+  }
+}
+
+.invalid-msg {
+  font-size: 0.78rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.btn-brand {
+  background-color: #e77000;
+  border-color: #e77000;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+
+  &:hover:not(:disabled) {
+    background-color: #c95f00;
+    border-color: #c95f00;
+    color: #ffffff;
+  }
+}
+
+.btn-outline-brand {
+  border: 1px solid #e77000;
+  color: #e77000;
+  background: transparent;
+  font-weight: 500;
+  border-radius: 8px;
+  text-decoration: none;
+
+  &:hover {
+    background: #fff6ed;
+    color: #c95f00;
+    border-color: #c95f00;
+  }
 }

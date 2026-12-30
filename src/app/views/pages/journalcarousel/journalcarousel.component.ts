@@ -55,14 +55,20 @@ export class JournalcarouselComponent {
     "slidesToShow": 3,
     "slidesToScroll": 1,
     "autoplay": false,
-    "autoplaySpeed": 1000,
+    "arrows": false,
+    "dots": false,
+    "speed": 450,
     "pauseOnHover": true,
+    "pauseOnFocus": true,
+    "swipeToSlide": false,
+    "waitForAnimate": true,
     "infinite": true,
     "responsive": [
       {
         "breakpoint": 1400,
         "settings": {
-          "arrows": true,
+          "arrows": false,
+          "autoplay": false,
           "infinite": true,
           "slidesToShow": 3,
           "slidesToScroll": 1
@@ -71,7 +77,8 @@ export class JournalcarouselComponent {
       {
         "breakpoint": 1024,
         "settings": {
-          "arrows": true,
+          "arrows": false,
+          "autoplay": false,
           "infinite": true,
           "slidesToShow": 2,
           "slidesToScroll": 1
@@ -80,7 +87,8 @@ export class JournalcarouselComponent {
       {
         "breakpoint": 768,
         "settings": {
-          "arrows": true,
+          "arrows": false,
+          "autoplay": false,
           "infinite": true,
           "slidesToShow": 1,
           "slidesToScroll": 1
@@ -89,7 +97,8 @@ export class JournalcarouselComponent {
       {
         "breakpoint": 576,
         "settings": {
-          "arrows": true,
+          "arrows": false,
+          "autoplay": false,
           "infinite": true,
           "slidesToShow": 1,
           "slidesToScroll": 1

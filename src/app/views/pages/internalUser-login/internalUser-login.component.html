@@ -1,74 +1,81 @@
 <app-topslider></app-topslider>
-<!-- <app-journalmenubar></app-journalmenubar>
-<app-journal-inner-menu></app-journal-inner-menu> -->
-<section>
-  <div class="row w-100 mx-0 auth-page">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-md-6 pe-md-0">
-          <div class="auth-side-wrapper" style="height: 40rem; "
-            [ngStyle]="{ 'background-image': 'url(https://www.lpu.in/lpu-assets/images/cif/login-left.png)' }">
+
+<section class="auth-portal-page py-5 px-3">
+  <div class="container">
+    <div class="auth-card mx-auto">
+      <div class="row g-0 align-items-stretch">
+        <!-- Left Image Panel -->
+        <div class="col-lg-6 d-none d-lg-block auth-side-wrapper"
+          [ngStyle]="{ 'background-image': 'url(https://www.lpu.in/lpu-assets/images/cif/login-left.png)' }">
+          <div class="auth-side-overlay">
+            <span class="role-badge mb-3"><i class="bi bi-shield-check me-1"></i> Internal Portal</span>
+            <h2 class="h4 fw-bold text-white mb-2">LPU e-Journals Portal</h2>
+            <p class="small text-white-50 mb-0">
+              Sign in with your university credentials and select your assigned role to access your dashboard.
+            </p>
           </div>
         </div>
-        <div class="col-md-6 p-md-5">
-          <div class="auth-form-wrapper px-4 py-5">
-            <h2 class=" mb-2 col-md-6 m-5 "> <span>Login Page</span></h2>
-            <form [autocomplete]="false" class=" p-4" [formGroup]="formdata" (ngSubmit)="OnSubmit()">
-              <div class="row mt-3">
-                <div class="col-md-3 mb-2"> <label for="UserId" class="form-label">User Id</label> </div>
-                <div class=" mb-2 col-md-6">
+
+        <!-- Right Form Panel -->
+        <div class="col-lg-6 d-flex align-items-center">
+          <div class="auth-form-wrapper w-100 p-4 p-lg-5">
+            <div class="text-center text-lg-start mb-4">
+              <div class="login-icon mx-auto mx-lg-0 mb-3">
+                <i class="bi bi-person-lock"></i>
+              </div>
+              <h1 class="auth-title mb-1">Login Page</h1>
+              <p class="auth-subtitle mb-0">Access your LPU e-Journal workspace</p>
+            </div>
+
+            <form [autocomplete]="false" [formGroup]="formdata" (ngSubmit)="OnSubmit()">
+              <div class="mb-3">
+                <label for="UserId" class="form-label fw-semibold">User Id</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
                   <input type="text" formControlName="Email" placeholder="Enter UID" autocomplete="off"
                     class="form-control" id="UserId">
-                    <div *ngIf="submitted || email?.touched || email?.errors" class="text-danger">
-                      <small *ngIf="email?.errors?.['required']">User Id  is required.</small>
-                    </div>
+                </div>
+                <div *ngIf="submitted || email?.touched || email?.errors" class="invalid-msg mt-1">
+                  <small *ngIf="email?.errors?.['required']">User Id is required.</small>
                 </div>
               </div>
-              <div class="row mt-2">
-                <div class=" mb-2  col-md-3"> <label for="secretKey" class="form-label">Secret Key</label> </div>
-                <div class="col-md-6 mb-2">
+
+              <div class="mb-3">
+                <label for="secretKey" class="form-label fw-semibold">Secret Key</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
                   <input type="password" formControlName="password" class="form-control" placeholder="Enter Password"
                     autocomplete="off" id="secretKey">
-
-                    <div *ngIf="submitted || passwordText?.touched || passwordText?.errors" class="text-danger">
-                      <small *ngIf="passwordText?.errors?.['required']">Password is required.</small>
-                      <small *ngIf="passwordText?.errors?.['minlength']">Password must be at least 6 characters long.</small>
-                    </div>
                 </div>
-
+                <div *ngIf="submitted || passwordText?.touched || passwordText?.errors" class="invalid-msg mt-1">
+                  <small *ngIf="passwordText?.errors?.['required']">Password is required.</small>
+                  <small *ngIf="passwordText?.errors?.['minlength']">Password must be at least 6 characters long.</small>
+                </div>
               </div>
-              <div class="row">
-                <div class="mb-2 col-md-3">
-                  <label for="UserRole">Login Role</label>
-                </div>
-                <div class="col-md-6 mb-2">
-                  <select 
-                    id="RolesDropdown" 
-                    class="form-select" 
-                    formControlName="UserRoles" 
-                    required>
+
+              <div class="mb-4">
+                <label for="RolesDropdown" class="form-label fw-semibold">Login Role</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                  <select id="RolesDropdown" class="form-select" formControlName="UserRoles" required>
                     <option value="" disabled>Select Role</option>
                     <option *ngFor="let Role of availableRoles" [value]="Role.value">
                       {{ Role.label }}
                     </option>
                   </select>
-                  <div *ngIf="submitted || userRole?.touched || userRole?.errors" class="text-danger">
-                    <small *ngIf="userRole?.errors?.['required']">Role is required.</small>
-                  </div>
-                  <div *ngIf="isForm1Submitted && !UserRole" class="invalid-feedback">
-                    Required: Please select at least one UserRole.
-                  </div>
+                </div>
+                <div *ngIf="submitted || userRole?.touched || userRole?.errors" class="invalid-msg mt-1">
+                  <small *ngIf="userRole?.errors?.['required']">Role is required.</small>
+                </div>
+                <div *ngIf="isForm1Submitted && !UserRole" class="invalid-feedback d-block">
+                  Required: Please select at least one UserRole.
                 </div>
               </div>
-              
-              <div class="row mt-2">
-                <div class=" mb-2  col-md-3">
-                  <button type="submit" class="btn btn-danger me-2 mb-2 mb-md-0"
-                    [disabled]="formdata.invalid">
-                    Login
-                  </button>
-                </div>
-                
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-brand btn-lg" [disabled]="formdata.invalid">
+                  <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                </button>
               </div>
             </form>
           </div>
@@ -77,4 +84,3 @@
     </div>
   </div>
 </section>
-<!-- <app-journalfooter></app-journalfooter> -->

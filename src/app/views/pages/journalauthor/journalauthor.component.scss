@@ -1,0 +1,61 @@
+.top-cited-authors-section {
+  background-color: #FDFFF7;
+  padding: 2.5rem 0;
+}
+
+.top-cited-authors-heading {
+  margin-bottom: 1.75rem;
+
+  h3 {
+    font-family: 'Montserrat', 'Roboto', sans-serif;
+    font-weight: 700;
+    color: #e77000;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #525252;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+}
+
+.top-authors {
+  background: #fff6ed;
+  border: 1px solid #f0d8c0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(231, 112, 0, 0.1);
+  }
+
+  img {
+    border-radius: 10px;
+    border: 2px solid #f0d8c0;
+    margin-bottom: 0.85rem;
+    object-fit: cover;
+  }
+
+  h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1f1f1f;
+    margin-bottom: 0.35rem;
+  }
+
+  p {
+    font-size: 0.86rem;
+    color: #525252;
+    margin-bottom: 0;
+  }
+}
+
+.accordionColor {
+  background-color: transparent !important;
+}
+

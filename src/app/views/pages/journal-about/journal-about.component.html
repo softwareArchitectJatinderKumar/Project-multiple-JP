@@ -1,91 +1,81 @@
 <app-topslider></app-topslider>
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
-<!-- <app-EDEditorHeader></app-EDEditorHeader> -->
-<section>
-    <div *ngIf="bookData?.journalTitle?.length>0  ; else noRecords;">
-        <div class="container about-journal ">
-            <div class="row">
-                <div class="col-lg-4 col-md-6">
-                    <img *ngIf="!imageLoadError; else errorMessage" [src]="bookData?.imageUrl"
-                        [alt]="bookData?.journalTitle" [title]="bookData?.journalTitle" width="auto" height="auto"
-                        (error)="imageLoadError = true" />
-                    <ng-template #errorMessage>
-                        <div class="fs-3 text-danger mt-5">Error in Loading Image</div>
-                    </ng-template>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <h2>{{bookData?.journalTitle}} </h2>
-                    <ul style="font-weight: 500;">
-                        <li class="d-none">Volume: <span Class="EditorColor11">{{bookData?.volume == null ? 'NA': bookData.volume }}</span></li>
-                        <li class="d-none">Year: <span Class="EditorColor11">{{ bookData?.publishDate ? (bookData.publishDate | date:'yyyy') : 'NA' }}</span>
-                        </li>
-                        <!-- <li >Editor in chief: <span Class="EditorColor1">{{bookData?.editorName}}</span></li> -->
-                        <li *ngIf="EditorInChief && EditorInChief.length">
-                            <span>EditorInChief:
-                                <span *ngFor="let editor of EditorInChief; let i = index">
-                                    <span [ngClass]="i % 2 === 0 ? 'EditorColor11' : 'EditorColor11'">
-                                        {{ editor.editorName }}<span *ngIf="i < EditorInChief.length - 1">, </span>
-                                    </span>
-                                </span>
-                            </span>
-                        </li>
-                        <!-- <li *ngIf="ManagingEditor && ManagingEditor.length">
-                            <span>Managing Editors:
-                                <span *ngFor="let editor of ManagingEditor; let i = index">
-                                    <span [ngClass]="i % 2 === 0 ? 'EditorColor11' : 'EditorColor12'">
-                                        {{ editor.editorName }}<span *ngIf="i < ManagingEditor.length - 1">, </span>
-                                    </span>
-                                </span>
-                            </span>
-                        </li> -->
-                    </ul>
-                    <p>{{bookData?.subTitle}} </p>
-                    <!-- <p [innerHTML]="JournalIntroduction"></p>  -->
-                </div>
-                <div class="col-lg-4">
-                    <div class="journal-details">
-                        <ul>
-                            <ng-container *ngFor="let detail of detailsArray">
-                                <li *ngIf="detail.key !== 'Scope'" style="text-align: justify; margin-bottom: 1.7rem;">
-                                    <span class="me-1">{{ detail.key }}:</span>
-                                    <span class="ms-3 text-end ">{{ detail.value }}</span>
-                                </li>
-                            </ng-container>
-                        </ul>
 
+<section class="about-section py-4">
+  <div *ngIf="bookData?.journalTitle?.length > 0; else noRecords">
+    <div class="container about-journal">
+      <div class="about-hero-card p-4 p-lg-5 mb-4">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-4 col-md-5 text-center">
+            <div class="cover-frame mx-auto">
+              <img *ngIf="!imageLoadError; else errorMessage" [src]="bookData?.imageUrl"
+                [alt]="bookData?.journalTitle" [title]="bookData?.journalTitle"
+                class="img-fluid rounded-3" (error)="imageLoadError = true" />
+              <ng-template #errorMessage>
+                <div class="cover-error py-5 px-3">
+                  <i class="bi bi-image fs-1 d-block mb-2"></i>
+                  <span>Error in Loading Image</span>
+                </div>
+              </ng-template>
+            </div>
+          </div>
 
-                    </div>
-                </div>
+          <div class="col-lg-4 col-md-7">
+            <h2 class="journal-title mb-3">{{ bookData?.journalTitle }}</h2>
+            <ul class="meta-list mb-3">
+              <li class="d-none">Volume: <span class="EditorColor11">{{ bookData?.volume == null ? 'NA' : bookData.volume }}</span></li>
+              <li class="d-none">Year: <span class="EditorColor11">{{ bookData?.publishDate ? (bookData.publishDate | date:'yyyy') : 'NA' }}</span></li>
+              <li *ngIf="EditorInChief && EditorInChief.length" class="chief-pill">
+                <i class="bi bi-person-badge me-2"></i>
+                <span>
+                  <strong>Editor in Chief:</strong>
+                  <span *ngFor="let editor of EditorInChief; let i = index">
+                    <span class="EditorColor1">{{ editor.editorName }}<span *ngIf="i < EditorInChief.length - 1">, </span></span>
+                  </span>
+                </span>
+              </li>
+            </ul>
+            <p class="journal-subtitle mb-0">{{ bookData?.subTitle }}</p>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="journal-details-card p-3 p-md-4">
+              <ul class="details-list mb-0">
+                <ng-container *ngFor="let detail of detailsArray">
+                  <li *ngIf="detail.key !== 'Scope'" class="details-item">
+                    <span class="details-key">{{ detail.key }}</span>
+                    <span class="details-val">{{ detail.value }}</span>
+                  </li>
+                </ng-container>
+              </ul>
             </div>
-            <div class="row">
-                <div class="col-md-12 text-center pt-5 ">
-                    <h1 class="mb-4">Submit your Manuscript in the Journal</h1>
-                    <!-- <h1 class="mb-4">Publish your article in the Journal</h1> -->
-                    <!-- <a href="#"></a> -->
-                    <a class="popular-genre-btn bg-color-lpu"
-                        (click)="VisitUrl(this.BookId,this.name,'SubmitManuScript')">Upload</a>
-                </div>
-            </div>
+          </div>
         </div>
+      </div>
 
-        <div class="container mt-4 accordionColor">
-            <app-journal-details-tab [items]="bookData"></app-journal-details-tab>
+      <div class="cta-banner text-center p-4 p-md-5 mb-4">
+        <h3 class="cta-title mb-2">Submit your Manuscript in the Journal</h3>
+        <p class="cta-subtitle mb-4">Share your latest research findings with our peer-reviewed editorial board.</p>
+        <a class="btn btn-brand px-5 py-2" (click)="VisitUrl(this.BookId, this.name, 'SubmitManuScript')">
+          <i class="bi bi-cloud-arrow-up me-2"></i>Upload Manuscript
+        </a>
+      </div>
+    </div>
+
+    <div class="container mt-4 accordionColor">
+      <app-journal-details-tab [items]="bookData"></app-journal-details-tab>
+    </div>
+  </div>
+
+  <div class="container accordionColor">
+    <ng-template #noRecords>
+      <div class="loader-wrap">
+        <div class="text-center">
+          <div class="spinner-border text-brand mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+          <div class="fw-semibold text-brand fs-5">Loading...</div>
         </div>
-    </div>
-    <div class="container accordionColor ">
-        <ng-template #noRecords>
-            <div class="row blockHeight">
-                <div class="text-center">
-                    <!-- <h4 class="text-center fs-3 text-danger"> Loading Data.. </h4> -->
-                    <span class="text-danger fs-3">Loading </span><br />
-                    <div class="spinner-grow text-danger text-center" style=" width: 14rem; height: 14rem;"
-                        role="status">
-                    </div>
-                </div>
-            </div>
-        </ng-template>
-    </div>
+      </div>
+    </ng-template>
+  </div>
 </section>
-
-<!-- <app-journalfooter></app-journalfooter> -->

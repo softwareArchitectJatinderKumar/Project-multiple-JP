@@ -1,222 +1,144 @@
 <app-topslider></app-topslider>
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
-<!-- <app-EDEditorHeader></app-EDEditorHeader> -->
-<!-- <app-journal-inner-menu></app-journal-inner-menu> -->
-<!-- Global Loading Screen -->
 
 <ng-template #loginFailed>
-  <div class="vh-100 text-center mt-5" *ngIf="isLoading">
-    <div class="text-center">
-      <span class="text-danger fs-3">Processing</span><br />
-      <div class="spinner-grow text-danger text-center" style="width: 14rem; height: 14rem;" role="status"></div>
+  <section class="wizard-page py-5 d-flex align-items-center justify-content-center" *ngIf="isLoading">
+    <div class="loader-content">
+      <div class="spinner-border text-brand" role="status"></div>
+      <div class="fw-bold text-dark mt-2">Processing...</div>
     </div>
-  </div>
+  </section>
 </ng-template>
-<div class="row" id="PasswordChangepage" *ngIf="isLoading==false; else loginFailed">
-<div class="container-fluid  p-0 mt-3">
-  <div class="row">
-    <div class="col-md-12 grid-margin stretch-card">
-      <div class="card-body main-heading">
-        <h1 class="mb-4 text-center">Lpu e-Journals </h1>
-        <br />
-        <h1 class="mb-2 text-center main-heading "> Password Reset Page </h1>
-      </div>
+
+<section class="wizard-page py-5 px-3" id="PasswordChangepage" *ngIf="isLoading == false; else loginFailed">
+  <div class="container">
+    <div class="page-header text-center mb-4">
+      <div class="header-icon mx-auto mb-3"><i class="bi bi-key-fill"></i></div>
+      <div class="eyebrow mb-1">LPU e-Journals</div>
+      <h1 class="page-title mb-1">Password Reset Page</h1>
+      <p class="page-subtitle mb-0">Complete the three verification steps to reset your password</p>
     </div>
-  </div>
-</div>
 
-<div class="wizard-container vh-100">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body main-heading">
-
-          <!-- Step 1 -->
-          <div *ngIf="currentStep === 1" class="container">
-            <h3 class="main-heading">Your Registered Email</h3>
-            <form [formGroup]="emailFormGroup" novalidate>
-              <input type="email" id="email" formControlName="email" [(ngModel)]="userId" required autocomplete="off" />
-              <div *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid">
-                <small *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</small>
-                <small *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email.</small>
-              </div>
-              <button class="btn btn-outline-danger mt-4" type="button" (click)="checkEmail()" [disabled]="emailFormGroup.invalid">Next</button>
-              <p *ngIf="errorMessage" class="error text-danger fs-5 p-4 fw-bolder">{{ errorMessage }}</p>
-            </form>
-          </div>
-
-          <!-- Step 2 -->
-          <div *ngIf="currentStep === 2" class="container">
-            <h2 class="fs-2">Verify <span class="themeClr text-danger">{{ idProofType }}</span></h2>
-            <form [formGroup]="idProofFormGroup">
-              <input type="password" id="idProofNumber" formControlName="idProofNumber" required />
-              <div *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid">
-                <small>ID Proof Number is required.</small>
-              </div>
-              <div class="row d-flex justify-content-between mt-4 mb-4">
-                <button class="btn btn-outline-danger col-2 m-4" type="button" (click)="previousStep()">Back</button>
-                <button class="btn btn-outline-danger col-2 m-4" type="button" (click)="verifyIdProof()" [disabled]="idProofFormGroup.invalid">Next</button>
-              </div>
-              <p *ngIf="errorMessage" class="error text-danger fs-5 p-4 fw-bolder">{{ errorMessage }}</p>
-            </form>
-          </div>
-
-          <!-- Step 3 -->
-          <div *ngIf="currentStep === 3" class="container">
-            <h2>Reset Your Password</h2>
-            <form [formGroup]="resetPasswordFormGroup">
-              <label for="password">New Password</label>
-              <input type="password" id="password" formControlName="password" required />
-              <label for="confirmPassword">Confirm Password</label>
-              <input type="password" id="confirmPassword" formControlName="confirmPassword" required />
-
-              <div *ngIf="resetPasswordFormGroup.get('password')?.touched && resetPasswordFormGroup.get('password')?.invalid">
-                <small class="text-danger">Password must be at least 8 characters long.</small>
-              </div>
-
-              <div *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid">
-                <small class="text-danger">Confirm Password is required.</small>
-              </div>
-
-              <div *ngIf="resetPasswordFormGroup.errors?.['mismatch'] && resetPasswordFormGroup.get('confirmPassword')?.touched">
-                <small class="text-danger">Passwords do not match.</small>
-              </div>
-
-              <div class="row d-flex justify-content-between mt-4 mb-2">
-                <button class="col-2 me-4 btn btn-outline-danger" type="button" (click)="previousStep()">Back</button>
-                <button
-                  class="col-4 btn btn-outline-danger"
-                  type="button"
-                  (click)="resetPassword()"
-                  [disabled]="resetPasswordFormGroup.invalid || resetPasswordFormGroup.errors?.['mismatch'] || isLoading"> Submit
-                  <!-- <span *ngIf="!isLoading">Reset Password</span>
-                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status"></span>
-                  <span *ngIf="isLoading"> Processing...</span> -->
-                </button>
-              </div>
-            </form>
-          </div>
-
+    <div class="wizard-card mx-auto">
+      <!-- Step Indicator -->
+      <div class="step-indicator d-flex align-items-center justify-content-center mb-4">
+        <div class="step-item" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+          <div class="step-circle"><i *ngIf="currentStep > 1" class="bi bi-check-lg"></i><span *ngIf="currentStep <= 1">1</span></div>
+          <span class="step-label">Email</span>
+        </div>
+        <div class="step-line" [class.completed]="currentStep > 1"></div>
+        <div class="step-item" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+          <div class="step-circle"><i *ngIf="currentStep > 2" class="bi bi-check-lg"></i><span *ngIf="currentStep <= 2">2</span></div>
+          <span class="step-label">Verify ID</span>
+        </div>
+        <div class="step-line" [class.completed]="currentStep > 2"></div>
+        <div class="step-item" [class.active]="currentStep === 3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Reset</span>
         </div>
       </div>
-    </div>
-  </div>
-</div>
 
-</div>
-
-<!-- <div class="wizard-container vh-100 ">
-  <div class="container-fluid  ">
-
-    <div class="row ">
-      <div class="col-md-12 grid-margin stretch-card">
-        <div class="card-body main-heading">
-          
-          <div *ngIf="currentStep == 1" class="container">
-            <h3 class="main-heading">Your Registered Email</h3>
-            <form [formGroup]="emailFormGroup" novalidate>
-              <input
-                type="email"
-                id="email"
-                formControlName="email"
-                [(ngModel)]="userId"
-                required
-                autocomplete="off" />
-            
-              <div *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.dirty && emailFormGroup.get('email')?.invalid">
-                <small *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</small>
-                <small *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email.</small>
-              </div>
-            
-              <button class="btn btn-outline-danger mt-4" type="button" (click)="checkEmail()" [disabled]="emailFormGroup.invalid">
-                Next
-              </button>
-            
-              <p *ngIf="errorMessage" class="error text-danger fs-5 p-4 fw-bolder">{{ errorMessage }}</p>
-            </form>
-      
+      <!-- Step 1 -->
+      <div *ngIf="currentStep === 1">
+        <h2 class="step-heading mb-1">Your Registered Email</h2>
+        <p class="text-muted small mb-4">Confirm your email address to begin password reset.</p>
+        <form [formGroup]="emailFormGroup" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" id="email" class="form-control" formControlName="email" [(ngModel)]="userId"
+                required autocomplete="off" />
+            </div>
+            <div class="invalid-msg mt-1" *ngIf="emailFormGroup.get('email')?.touched && emailFormGroup.get('email')?.invalid">
+              <small *ngIf="emailFormGroup.get('email')?.hasError('required')">Email is required.</small>
+              <small *ngIf="emailFormGroup.get('email')?.hasError('email')">Enter a valid email.</small>
+            </div>
           </div>
 
-          
-          <div *ngIf="currentStep === 2" class="container">
-            <h2 class="col-md-12 fs-2 "> Verify <span class="themeClr text-danger">{{ idProofType }} </span></h2>
-            <form [formGroup]="idProofFormGroup">
-              <input type="password" id="idProofNumber" formControlName="idProofNumber" required />
-              <div
-                *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid">
-                <small>ID Proof Number is required.</small>
-              </div>
-              <div class="row d-flex justify-content-between mt-4 mb-4 ">
-                <button class="btn btn-outline-danger col-2 m-4" type="button" (click)="previousStep()">Back</button>
-                <button class="btn btn-outline-danger  col-2 m-4" (click)="verifyIdProof()"
-                  [disabled]="idProofFormGroup.invalid">Next</button>
-              </div>
-              <p *ngIf="errorMessage" class="error text-danger fs-5 p-4 fw-bolder">{{ errorMessage }}</p>
-            </form>
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 px-3 small fw-semibold">{{ errorMessage }}</div>
+
+          <div class="d-grid mt-4">
+            <button class="btn btn-brand btn-lg" type="button" (click)="checkEmail()" [disabled]="emailFormGroup.invalid">
+              Next <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 2 -->
+      <div *ngIf="currentStep === 2">
+        <h2 class="step-heading mb-1">Verify <span class="text-brand">{{ idProofType }}</span></h2>
+        <p class="text-muted small mb-4">Enter your registered {{ idProofType }}.</p>
+        <form [formGroup]="idProofFormGroup">
+          <div class="mb-3">
+            <label for="idProofNumber" class="form-label fw-semibold">{{ idProofType }}</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+              <input type="password" id="idProofNumber" class="form-control" formControlName="idProofNumber"
+                placeholder="Enter your registered {{ idProofType }}" required />
+            </div>
+            <div class="invalid-msg mt-1" *ngIf="idProofFormGroup.get('idProofNumber')?.touched && idProofFormGroup.get('idProofNumber')?.invalid">
+              <small>ID Proof Number is required.</small>
+            </div>
           </div>
 
-          
-          <div *ngIf="currentStep === 3" class="container">
-            <h2>Reset Your Password</h2>
-          
-            <form [formGroup]="resetPasswordFormGroup">
-              <label for="password">New Password</label>
-              <input type="password" id="password" formControlName="password" required />
-          
-              <label for="confirmPassword">Confirm Password</label>
-              <input type="password" id="confirmPassword" formControlName="confirmPassword" required />
-          
-              
-              <div *ngIf="resetPasswordFormGroup.get('password')?.touched && resetPasswordFormGroup.get('password')?.invalid">
-                <small class="text-danger">Password must be at least 8 characters long.</small>
-              </div>
-          
-              <div *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid">
-                <small class="text-danger">Confirm Password is required.</small>
-              </div>
-              <div *ngIf="resetPasswordFormGroup.errors?.['mismatch'] && resetPasswordFormGroup.get('confirmPassword')?.touched">
-                <small class="text-danger">Passwords do not match.</small>
-              </div>
-          
-              
-              <div class="row d-flex justify-content-between mt-4 mb-2">
-                <button class="col-2 me-4 btn btn-outline-danger" type="button" (click)="previousStep()">Back</button>
-          
-                <button
-                  class="col-4 btn btn-outline-danger"
-                  type="button"
-                  (click)="resetPassword()"
-                  [disabled]="resetPasswordFormGroup.invalid || resetPasswordFormGroup.errors?.['mismatch'] || isLoading"
-                >
-                  <span *ngIf="!isLoading">Reset Password</span>
-                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                  <span *ngIf="isLoading"> Processing...</span>
-                </button>
-              </div>
-            </form>
-       
-          </div>
-        </div>
-       
+          <div *ngIf="errorMessage" class="alert alert-danger py-2 px-3 small fw-semibold">{{ errorMessage }}</div>
 
+          <div class="d-flex justify-content-between gap-2 mt-4">
+            <button class="btn btn-outline-secondary px-4" type="button" (click)="previousStep()">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button class="btn btn-brand px-4 flex-grow-1" type="button" (click)="verifyIdProof()"
+              [disabled]="idProofFormGroup.invalid">
+              Next <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3 -->
+      <div *ngIf="currentStep === 3">
+        <h2 class="step-heading mb-1">Reset Your Password</h2>
+        <p class="text-muted small mb-4">Create a new password with at least 8 characters.</p>
+        <form [formGroup]="resetPasswordFormGroup">
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">New Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-key"></i></span>
+              <input type="password" id="password" class="form-control" formControlName="password" required />
+            </div>
+            <div class="invalid-msg mt-1" *ngIf="resetPasswordFormGroup.get('password')?.touched && resetPasswordFormGroup.get('password')?.invalid">
+              <small>Password must be at least 8 characters long.</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+              <input type="password" id="confirmPassword" class="form-control" formControlName="confirmPassword" required />
+            </div>
+            <div class="invalid-msg mt-1" *ngIf="resetPasswordFormGroup.get('confirmPassword')?.touched && resetPasswordFormGroup.get('confirmPassword')?.invalid">
+              <small>Confirm Password is required.</small>
+            </div>
+            <div class="invalid-msg mt-1" *ngIf="resetPasswordFormGroup.errors?.['mismatch'] && resetPasswordFormGroup.get('confirmPassword')?.touched">
+              <small>Passwords do not match.</small>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between gap-2 mt-4">
+            <button class="btn btn-outline-secondary px-4" type="button" (click)="previousStep()">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button class="btn btn-brand px-4 flex-grow-1" type="button" (click)="resetPassword()"
+              [disabled]="resetPasswordFormGroup.invalid || resetPasswordFormGroup.errors?.['mismatch'] || isLoading">
+              <i class="bi bi-check2-circle me-1"></i> Submit
+            </button>
+          </div>
+        </form>
       </div>
     </div>
- 
   </div>
-
-</div>
-
-<div class="container accordionColor ">
-  <ng-container *ngIf="isLoading">
-      <div class="row blockHeight">
-          <div class="text-center">
-              
-              <span class="text-danger fs-3">Loading </span><br />
-              <div class="spinner-grow text-danger text-center" style=" width: 14rem; height: 14rem;"
-                  role="status">
-              </div>
-          </div>
-      </div>
-    </ng-container>
-</div> -->
+</section>

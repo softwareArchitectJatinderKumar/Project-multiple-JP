@@ -1,220 +1,140 @@
-.heading
-{
-    height:2.5rem;
-    width:76.875rem;
-    background-color: brown;
-    color:white;
-    /* margin-left:3.125rem; */
-    margin-top:0.625rem;
-}
-h4{
-    margin-left:34.375rem;
-    padding:0.625rem;
-}
-.box
-{
-    height:auto;
-    width:76.875rem;
-    /* margin-left:3.125rem; */
-    border-style: outset;
-    
-}
-.field
-{
-   
-    margin-left: 15.5rem;
-    margin-top: 5rem;/*1px;*/
-    width:50rem;;
-    height: 18rem;
-    
-}
-.crdiatial
-{
-    /* margin-left: 5.5rem; */
-    margin-top: 1.2rem;/*1px;*/
-    width:50rem;;
-    height: 18rem;
-    padding: 3rem;
-    margin-left: 8rem;
-    
-}
-label{
-    font-weight: bold;
-    color:brown;
-    padding:0.5rem;
-    width: 12rem;
-}
-input{
-    border-style: outset;
-    box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
-    width: 15rem !important;
-}
-.details
-{
-    width:15rem;
-    margin-left:12rem;
-    display: inline-flex;
-    height:3.5rem;
-    padding-top: 0.5rem;
-    
-  
-}
-select{
-    border-style: outset!important;
-    height:2.3rem;
-    box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
-    width: 15rem !important;
-    
-   
-}
-ul li{
-    display: inline-flex;
-    padding-left: 9rem;
-    color:blue;
+.auth-portal-page {
+  min-height: calc(100vh - 140px);
+  background-color: #FDFFF7;
+  display: flex;
+  align-items: center;
 }
 
-.btt
-{
-    width:21.875rem;
-    // margin-top:5rem;
-    margin-left: 37rem;
-    margin-bottom: 7rem!important;
-   
+.auth-card {
+  max-width: 960px;
+  background: #ffffff;
+  border: 1px solid #f0d8c0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(231, 112, 0, 0.1);
 }
 
-.announcement-bar {
-    background: #FEE5C7;
-    border-bottom: 2px solid #F58220;
-    padding: 10px 0;
-    text-align: center;
+.auth-side-wrapper {
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  min-height: 440px;
 }
 
-.announcement-bar ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.auth-side-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(231, 112, 0, 0.25) 0%, rgba(168, 74, 0, 0.92) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2.25rem;
 }
 
-.announcement-bar ul li a {
-    color: #000;
-    font-weight: 700;
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
 }
 
-
-// button{
-//     background-color: #fd6c04!important;
-//     color:white;
-//     margin-top: 0rem;
-//     box-shadow: 0px 0px 4px 3px rgba(0, 0, 0, 0.2);
-// }
-// button:hover
-// {
-//     background-color: brown!important;
-//     color:white;
-// }
-
-.sticky-bar {
-    display: block;
-    bottom: 15%;
-    right: -138px;
-    position: fixed;
-    z-index: 1040;
-    width: 184px;
+.login-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #fff6ed;
+  border: 1px solid #f0d8c0;
+  color: #e77000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
 }
 
-.sticky-bar ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.auth-title {
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f1f1f;
+
+  span {
+    color: #e77000;
+  }
 }
 
-.sticky-bar ul li {
-    /* background:  rgba(255, 255, 255, .7); */
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.2);
-    background: #b1040e;
-    margin: 4px;
-    transition: all .2s ease-in;
-    padding: 0 10px;
-    height: 45px;
-    display: flex;
-    align-items: center;
+.auth-subtitle {
+  font-size: 0.88rem;
+  color: #525252;
 }
 
-.sticky-bar ul li a {
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .5px;
-    display: flex;
-    align-items: center;
-    line-height: 14px;
+.form-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #3d3d3d;
+  margin-bottom: 0.35rem;
 }
 
-.sticky-bar ul li img {
-    width: auto;
-    height: 22px;
-    padding-right: 11px;
-    /* -webkit-filter: invert(1);
-        filter: invert(1); */
+.input-group-text {
+  background: #fff6ed;
+  border-color: #dfd3c5;
+  color: #e77000;
 }
 
-.sticky-bar ul li:hover {
-    margin-left: -122px;
-    /* background:  rgba(255, 255, 255, .7); */
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.2);
-    background: #b1040e;
+.form-control,
+.form-select {
+  padding: 0.65rem 0.85rem;
+  border-color: #dfd3c5;
+  font-size: 0.92rem;
+
+  &:focus {
+    border-color: #e77000;
+    box-shadow: 0 0 0 0.2rem rgba(231, 112, 0, 0.16);
+  }
 }
 
-.sticky-bar ul li.apply-now-outer {
-    display: none;
+.invalid-msg {
+  font-size: 0.78rem;
+  color: #dc2626;
+  font-weight: 500;
 }
 
-@media(max-width:992px) {
-    .sticky-bar ul li.apply-now-outer {
-        display: block;
-    }
+.btn-brand {
+  background-color: #e77000;
+  border-color: #e77000;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
 
-    .sticky-bar {
-        background: #b1040e;
-        bottom: 0;
-        right: 0;
-        position: fixed;
-        z-index: 9;
-        width: 100%;
-        display: block !important;
-    }
+  &:hover:not(:disabled) {
+    background-color: #c95f00;
+    border-color: #c95f00;
+    color: #ffffff;
+  }
 
-    .sticky-bar ul {
-        display: flex;
-        justify-content: flex-start;
-        padding-left: 10px;
-    }
+  &:disabled {
+    opacity: 0.55;
+  }
+}
 
-    .sticky-bar ul li a .st-label {
-        display: none;
-    }
+.btn-outline-brand {
+  border: 1px solid #e77000;
+  color: #e77000;
+  background: transparent;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
 
-    .sticky-bar ul li {
-        background: transparent;
-        box-shadow: none;
-        transition: all .2s ease-in;
-        padding: 10px 2px;
-        height: 50px;
-    }
-
-    .sticky-bar ul li .apply-now {
-        display: block;
-        font-size: 16px;
-        background: #fff;
-        color: #b1040e;
-        padding: 8px !important;
-        font-weight: 700;
-        text-transform: uppercase;
-    }
-
-    .sticky-bar ul li:hover {
-        margin-left: 0;
-        box-shadow: none;
-        background: transparent;
-    }
+  &:hover {
+    background: #fff6ed;
+    color: #c95f00;
+    border-color: #c95f00;
+  }
 }

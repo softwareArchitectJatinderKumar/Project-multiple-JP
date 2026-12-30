@@ -1,13 +1,16 @@
 // Login Page Styles - Professional & Responsive
 
-// Variables
-$primary-color: #8B0000; // Dark red for LPU theme
-$secondary-color: #6c757d;
-$success-color: #28a745;
-$light-bg: #f8f9fa;
-$border-color: #dee2e6;
-$box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-$transition: all 0.3s ease;
+// Variables - LPU Journal Theme
+$primary-color: #e77000;
+$primary-hover: #c95f00;
+$secondary-color: #666666;
+$success-color: #16a34a;
+$light-bg: #fff6ed;
+$page-bg: #FDFFF7;
+$border-color: #dfd3c5;
+$card-border: #f0d8c0;
+$box-shadow: 0 12px 32px rgba(231, 112, 0, 0.1);
+$transition: all 0.25s ease;
 
 // Fullscreen Loader
 .fullscreen-loader {

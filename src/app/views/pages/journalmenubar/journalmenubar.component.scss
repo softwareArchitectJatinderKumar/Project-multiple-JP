@@ -1,88 +1,104 @@
 header {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  background-color: #ffffff;
+  border-bottom: 1px solid #ece3d8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  position: relative;
+  z-index: 20;
 }
 
 header .navbar-brand {
-  padding: 0;
+  padding: 0.35rem 0;
 }
 
 .navbar .navbar-brand img {
-  width: 200px;
+  // width: 190px;
+  height: auto;
 }
 
 .navbar-nav .nav-item .nav-link {
-  font-size: 14px;
+  font-family: 'Montserrat', 'Roboto', sans-serif;
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
-  padding: 0 20px;
-  border-left: 1px solid;
-  line-height: 13px;
+  letter-spacing: 0.04em;
+  color: #3d3d3d;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &.active {
+    color: #e77000;
+    background-color: #fff6ed;
+  }
 }
 
 .navbar-nav .nav-item:not(:last-child) .nav-link {
-  margin-right: 20px;
-  border-left: 0;
-
+  margin-right: 0.35rem;
 }
 
-.srch-icon svg {
-  margin-right: 5px;
+.navbar-nav .srch-icon .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-left: 1px solid #ece3d8;
+  border-radius: 0 8px 8px 0;
+  padding-left: 1.1rem;
+  margin-left: 0.35rem;
+  cursor: pointer;
+
+  img {
+    width: 15px;
+    height: 15px;
+  }
 }
 
-/* *Search CSS Start*/
+/* Search Overlay */
 .search form {
   position: absolute;
   width: 100%;
   left: 0;
   top: 0;
-  background: #fff;
-  padding: 14px;
-  z-index: 2;
+  background: #FDFFF7;
+  padding: 0 1.5rem;
+  z-index: 30;
   height: 100%;
   display: flex;
   align-items: center;
+  border-bottom: 2px solid #e77000;
 }
 
 .search form input {
   width: 96%;
   border: 0;
   background: transparent;
-  font-size: 30px;
-  padding: 5px;
-  line-height: 0;
-  font-weight: 700;
+  font-size: 1.35rem;
+  padding: 0.4rem 0.5rem;
+  font-weight: 600;
+  color: #1f1f1f;
+
+  &:focus-visible {
+    outline: 0;
+  }
 }
 
 .search .search-submit {
-  float: right;
-  margin-top: 13px;
-  background: transparent;
-  border: 0;
-}
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff6ed;
+  cursor: pointer;
 
-.search form input:focus-visible {
-  outline: 0;
-}
+  img {
+    width: 14px;
+    height: 14px;
+  }
 
-.search form input::before {
-  content: "";
-}
-
-.search form input:-internal-autofill-selected {
-  background: transparent;
-}
-
-.search .search-submit img {
-  width: 15px;
-}
-
-
-
-
-/* *Search CSS End*/
-@media all and (max-width: 1180px) {
-  .navbar-nav .nav-item .nav-link {
-    font-size: 14px;
+  &:hover {
+    background: #fdebd8;
   }
 }
 
@@ -93,7 +109,8 @@ header .navbar-brand {
 
   .navbar-nav .nav-item:not(:last-child) .nav-link {
     margin-right: 0;
-    padding: 15px;
-    border-bottom: 1px solid #efefef;
+    padding: 0.75rem 1rem;
+    border-radius: 0;
+    border-bottom: 1px solid #f0e6da;
   }
 }

@@ -1,40 +1,54 @@
-<div class="box">
-    <ngx-slick-carousel class="carousel" #slickModel="slick-carousel" [config]="slideConfig">
-        <div class="book slide" ngxSlickItem *ngFor="let slide of slides; let i = index">
-          <div class="booka">
-            <div class="cover" [ngStyle]="{'background-color': getBackgroundColor(i)}">
-              <!-- <h4>{{slide.journalTitle}}</h4> -->
-              <div class="JournalTitle">
-                <h4 class="fs-4">{{ slide.journalTitle }} </h4>
-                <!-- <h4 class="fs-4">{{ slide.journalTitle.slice(0, 62) }} </h4> -->
+<div class="jc-wrapper">
+  <ngx-slick-carousel class="carousel" #slickModel="slick-carousel" [config]="slideConfig">
+    <div class="jc-slide" ngxSlickItem *ngFor="let slide of slides; let i = index">
+      <div class="jc-card" [ngStyle]="{'background-color': getBackgroundColor(i)}">
+        <div class="jc-card-overlay"></div>
+        <div class="jc-card-inner">
+          <div class="jc-header">
+            <span class="jc-eyebrow">Featured Journal</span>
+            <h4 class="jc-title" [title]="slide.journalTitle">{{ slide.journalTitle }}</h4>
+          </div>
+
+          <div class="jc-body">
+            <div class="jc-cover-wrap">
+              <img [src]="this.serverUrl + slide.imageUrl"
+                [alt]="slide.journalTitle"
+                class="jc-cover-img"
+                [ngClass]="{'hidden': imageLoadError[i]}"
+                (error)="handleImageError(i)"
+                (load)="checkImageLoad($event, i)" />
+              <div *ngIf="imageLoadError[i]" class="error-message">
+                <i class="bi bi-image d-block mb-1 fs-4"></i>
+                <span>Error loading image</span>
               </div>
-              <div class="containera">
-                <div class="about">
-                  <div class="pic">
-                    <img [src]="this.serverUrl+slide.imageUrl"
-                         [ngClass]="{'hidden': imageLoadError[i]}" 
-                         (error)="handleImageError(i)" 
-                         (load)="checkImageLoad($event, i)" />
-                    <p *ngIf="imageLoadError[i]" class="error-message">Error loading image</p>
-                  </div>
-                  <div class="text">
-                    <p>
-                      {{
-                        slide.subTitle.split(' ').length > 8
-                          ? slide.subTitle.split(' ').slice(0, 8).join(' ') + '...'
-                          : slide.subTitle
-                      }}
-                      <a class="ms-3 mt-2 btn badge bg-danger" *ngIf="slide.subTitle.split(' ').length > 8" (click)="navigateToUrl(slide.id)"> Read More</a>
-                    </p>
-                       
-                    <button class="btn" (click)="navigateToUrl(slide.id)">See The Journal</button>
-                  </div>
-                </div>
-              </div>
+            </div>
+            <div class="jc-info">
+              <p class="jc-desc">
+                {{
+                  slide.subTitle.split(' ').length > 14
+                    ? slide.subTitle.split(' ').slice(0, 14).join(' ') + '...'
+                    : slide.subTitle
+                }}
+              </p>
+              <a class="jc-read-more"
+                *ngIf="slide.subTitle.split(' ').length > 14"
+                (click)="navigateToUrl(slide.id)">
+                Read More <i class="bi bi-arrow-right-short"></i>
+              </a>
+              <button type="button" class="jc-cta-btn" (click)="navigateToUrl(slide.id)">
+                See The Journal <i class="bi bi-arrow-right ms-1"></i>
+              </button>
             </div>
           </div>
         </div>
-    </ngx-slick-carousel>
-    <div class="custom-prev-arrow " (click)="slickModel.slickPrev()"><img src="assets/images/icon/left-arrow.svg"></div>
-    <div class="custom-next-arrow" (click)="slickModel.slickNext()"><img src="assets/images/icon/right-arrow.svg"></div>
+      </div>
+    </div>
+  </ngx-slick-carousel>
+
+  <button type="button" class="jc-arrow jc-prev" (click)="slickModel.slickPrev()" aria-label="Previous slide">
+    <img src="assets/images/icon/left-arrow.svg" alt="Previous" />
+  </button>
+  <button type="button" class="jc-arrow jc-next" (click)="slickModel.slickNext()" aria-label="Next slide">
+    <img src="assets/images/icon/right-arrow.svg" alt="Next" />
+  </button>
 </div>

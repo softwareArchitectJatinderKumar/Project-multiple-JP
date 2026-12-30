@@ -14,7 +14,7 @@ import { CookieService } from 'ngx-cookie-service';
 @Component({
   selector: 'app-recover-account',
   templateUrl: './recover-account.component.html',
-  standalone: false,styleUrls: ['./recover-account.component.css']
+  standalone: false,styleUrls: ['./recover-account.component.scss']
 })
 export class RecoverAccountComponent implements OnInit {
   emailFormGroup: FormGroup;

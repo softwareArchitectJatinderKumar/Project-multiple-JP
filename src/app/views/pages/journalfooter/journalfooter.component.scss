@@ -27,8 +27,13 @@
 }
 
 .footer-email li a {
-  color: rgba(255, 255, 255, .7);
+  color: rgba(255, 255, 255, .75);
   text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-email li a:hover {
+  color: #e77000;
 }
 
 .footer-email li:not(last-child) {
