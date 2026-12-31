@@ -20,6 +20,22 @@
 <ng-template #dataLoadedBlock>
   <section class="sm-page py-4 px-3 px-lg-4" id="ActionPage" *ngIf="isLoginFailed === false; else loginFailed">
     <div class="container-fluid">
+        <!-- Role Dashboard Tab Navigation -->
+      <div class="role-tabs-wrap mb-4 d-none">
+        <div class="d-flex justify-content-start flex-wrap gap-2" role="tablist">
+          <button *ngFor="let action of UserRolesArray" class="role-tab-btn"
+            [class.active]="selectedDashboard === action.id" (click)="selectDashboard(action.id)" type="button">
+            <i class="bi me-1"
+              [ngClass]="{
+                'bi-cloud-arrow-up': action.label === 'Author/ Submit Manuscript',
+                'bi-clipboard2-check': action.label === 'Reviewer',
+                'bi-person-check': action.label === 'Editor',
+                'bi-building': action.label === 'Publisher'
+              }"></i>
+            {{ action.label }} Dashboard
+          </button>
+        </div>
+      </div>
       <!-- Journal Hero Header -->
       <div class="page-header-card mb-4">
         <div class="row align-items-center g-3">
@@ -44,22 +60,7 @@
         </div>
       </div>
 
-      <!-- Role Dashboard Tab Navigation -->
-      <div class="role-tabs-wrap mb-4">
-        <div class="d-flex justify-content-center flex-wrap gap-2" role="tablist">
-          <button *ngFor="let action of UserRolesArray" class="role-tab-btn"
-            [class.active]="selectedDashboard === action.id" (click)="selectDashboard(action.id)" type="button">
-            <i class="bi me-1"
-              [ngClass]="{
-                'bi-cloud-arrow-up': action.label === 'Author/ Submit Manuscript',
-                'bi-clipboard2-check': action.label === 'Reviewer',
-                'bi-person-check': action.label === 'Editor',
-                'bi-building': action.label === 'Publisher'
-              }"></i>
-            {{ action.label }} Dashboard
-          </button>
-        </div>
-      </div>
+
 
       <div class="tab-content" id="roleDashboardTabContent">
         <div *ngFor="let action of UserRolesArray" class="tab-pane fade"

@@ -2,11 +2,13 @@
 <app-journalmenubar></app-journalmenubar>
 <app-journal-inner-menu></app-journal-inner-menu>
 
-<div class="login-page-container">
+<div class="login-page-container py-4">
   <!-- Header Section -->
-  <div class="row mt-4">
-    <div class="main-heading text-center">
-      <h1>{{this.JournalTitle}}</h1>
+  <div class="container">
+    <div class="doc-hero mb-4">
+      <div class="doc-eyebrow mb-2"><i class="bi bi-journal-bookmark me-1"></i> Journal Portal</div>
+      <h1 class="doc-title mb-2">{{ this.JournalTitle }}</h1>
+      <p class="doc-subtitle mb-0 "> LPU e-Journals Login Page</p>
     </div>
   </div>
 
@@ -24,6 +26,15 @@
       <div class="col-12 col-lg-12">
 
         <div class="login-card-wrapper" *ngIf="!isLoading">
+
+          <!-- <div class="eb-header-card mb-4">
+            <span class="eb-eyebrow">
+              <i class="bi bi-journal-bookmark-fill me-1"></i>Login
+            </span>
+            <h5 class="eb-journal-title mb-0">{{ this.JournalTitle }}</h5>
+            <p class="eb-subtitle mt-2 mb-1">Sign in to access LPU e-Journals</p>
+          </div> -->
+
           <div class="row g-0">
 
             <!-- Left Side - Image (Hidden on mobile) -->

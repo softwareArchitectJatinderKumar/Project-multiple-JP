@@ -49,8 +49,8 @@
 
 .Journalpage-custom-nav {
     display: flex;
-    justify-content: flex-end ;
-    align-items: center;
+    justify-content: center ;
+    align-items:  center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 }
 
@@ -85,8 +85,8 @@
     padding: 3px 14px;
     font-size: 14px;
     border-radius: 14px;
-    color: #000000;
-    font-weight: 600;
+    color: #e77000;//#000000;
+    font-weight: 800;
 }
 
 /* Dropdown menu specific styles */
@@ -95,7 +95,7 @@
     text-decoration: none;
     margin: 8px 4px;
     padding: 3px 14px;
-    color: #000000;
+    color:#e77000;// #000000;
     border-radius: 14px;
 }
 
@@ -161,7 +161,7 @@
 
 @media all and (max-width : 992px) {
     /* Ensure the dropdown icon (arrow) behaves properly */
- 
+
     .Journalpage-custom-nav nav li.nextdrop a.dropa {
         display: flex;
         justify-content: space-between;  /* Aligns the text and arrow */
@@ -580,4 +580,3 @@
 
 // }
 
- 
