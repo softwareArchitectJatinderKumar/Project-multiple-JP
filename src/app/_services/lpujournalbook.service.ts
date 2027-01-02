@@ -7,10 +7,10 @@ const LOCAL_API_URL = 'https://projectsapi.lpu.in/';
 const AUTH_API_LOCALs = 'https://projectsapi.lpu.in/'; //'https://localhost:44362/';
 const AUTH_API_LOCAs = 'https://projectsapi.lpu.in/'; //'https://localhost:44362/';
 
-// const AUTH_API = 'https://localhost:44362/'; //'https://projectsapi.lpu.in/'; //'https://projectsapi.lpu.in/';
-// const LOCAL_API_URL = 'https://localhost:44362/';
-// const AUTH_API_LOCALs = 'https://localhost:44362/'; //'https://localhost:44362/';
-// const AUTH_API_LOCAs = 'https://localhost:44362/'; //'https://localhost:44362/';
+// const AUTH_API = 'https://localhost:44361/'; //'https://projectsapi.lpu.in/'; //'https://projectsapi.lpu.in/';
+// const LOCAL_API_URL = 'https://localhost:44361/';
+// const AUTH_API_LOCALs = 'https://localhost:44361/'; //'https://localhost:44362/';
+// const AUTH_API_LOCAs = 'https://localhost:44361/'; //'https://localhost:44362/';
 
 @Injectable({
   providedIn: 'root',
@@ -300,6 +300,7 @@ export class LpujournalbookService {
     // .set('Content-Type', 'application/json'); // correct for JSON
 
     return this.http.post(
+      // this.baseUrl + 'api/LpuJournalCommon/GetUserDetailsIdWise',
       this.baseUrl + 'api/LpuJournal/GetUserDetailsIdWise',
       loginData,
       { headers },

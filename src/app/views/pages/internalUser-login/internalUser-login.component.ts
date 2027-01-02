@@ -1,7 +1,7 @@
 
 
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -11,6 +11,7 @@ import { StorageService } from 'src/app/_services/storage.service';
 
 import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { CookieService } from 'ngx-cookie-service';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
 import Swal from 'sweetalert2';
 import { MouDocumentsService } from 'src/app/_services/mou-documents.service';
@@ -23,7 +24,7 @@ import { MouDocumentsService } from 'src/app/_services/mou-documents.service';
   styleUrls: ['./internalUser-login.component.scss'],
   standalone: false
 })
-export class InternalUserLoginComponent implements OnInit {
+export class InternalUserLoginComponent implements OnInit, OnDestroy {
 
   registrationNumber: any; BookId: any; name: any;
   EmployeeDetails: any[] = [];
@@ -50,6 +51,9 @@ export class InternalUserLoginComponent implements OnInit {
 
   JournalUserAccountForm!: FormGroup;
   isForm1Submitted: any;
+  isPageLocked = false;
+  lockoutRemaining = '';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
 
 
   constructor(
@@ -61,7 +65,8 @@ export class InternalUserLoginComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private cookieService: CookieService,
-    private mouDocumentsService: MouDocumentsService
+    private mouDocumentsService: MouDocumentsService,
+    private lockoutService: LoginLockoutService
   ) {}
 
   ngOnInit(): void {
@@ -70,6 +75,55 @@ export class InternalUserLoginComponent implements OnInit {
     this.BookId  = this.route.snapshot.params['Id'];
     this.name  = this.route.snapshot.params['name'];    
     this.loadForm();
+    this.syncLockoutState();
+  }
+
+  ngOnDestroy(): void {
+    this.clearLockoutTimer();
+  }
+
+  private clearLockoutTimer(): void {
+    if (this.lockoutTimer) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    if (this.lockoutService.isLocked()) {
+      this.isPageLocked = true;
+      this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+      this.formdata.disable({ emitEvent: false });
+
+      if (!this.lockoutTimer) {
+        this.lockoutTimer = setInterval(() => {
+          if (this.lockoutService.isLocked()) {
+            this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+          } else {
+            this.clearLockoutTimer();
+            this.isPageLocked = false;
+            this.lockoutRemaining = '';
+            this.formdata.enable({ emitEvent: false });
+          }
+        }, 1000);
+      }
+    } else {
+      this.clearLockoutTimer();
+      this.isPageLocked = false;
+      this.lockoutRemaining = '';
+      if (this.formdata.disabled) {
+        this.formdata.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private showPageLockedAlert(): void {
+    Swal.fire({
+      title: 'Login Temporarily Locked',
+      text: this.lockoutService.getLockoutMessage(),
+      icon: 'error',
+      confirmButtonText: 'OK',
+    });
   }
 
   loadForm(){  
@@ -111,6 +165,11 @@ export class InternalUserLoginComponent implements OnInit {
   }
   submitted: boolean = false;
   OnSubmit() {
+    if (this.lockoutService.isLocked()) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
     this.submitted = true;
     if (this.formdata.invalid) {
       return;
@@ -149,6 +208,12 @@ export class InternalUserLoginComponent implements OnInit {
   }
   LoginFailed(_NewError: any) {
     this.isLoginFailed = true;
+    const lockoutResult = this.lockoutService.recordFailure();
+    if (lockoutResult.isLocked) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
     Swal.fire({
       title: 'Login Failed',
       text: 'Login details are Invalid!',
@@ -177,17 +242,24 @@ export class InternalUserLoginComponent implements OnInit {
             var SecretKey = DataX.password ?? '';
 
 
-            if(this.EmployeeCode !='31309')
+          if(this.EmployeeCode !='31309')
           {
             this.isLoginFailed = true;
-            Swal.fire({
-              title: 'Not Authorised ',
-              text: 'This Dashboard is only for Authorised Users ! ',
-              icon: 'warning',
-            });
+            const lockoutResult = this.lockoutService.recordFailure();
+            if (lockoutResult.isLocked) {
+              this.syncLockoutState();
+              this.showPageLockedAlert();
+            } else {
+              Swal.fire({
+                title: 'Not Authorised ',
+                text: 'This Dashboard is only for Authorised Users ! ',
+                icon: 'warning',
+              });
+            }
           }
           else
           {
+            this.lockoutService.reset();
 
             const userCookiesData = {
               CandidateName: this.CandidateName,
@@ -236,6 +308,11 @@ export class InternalUserLoginComponent implements OnInit {
             this.showNoDataFoundMessage = true;
             this.isLoginFailed = true;
             this.loadForm();
+            const lockoutResult = this.lockoutService.recordFailure();
+            if (lockoutResult.isLocked) {
+              this.syncLockoutState();
+              this.showPageLockedAlert();
+            }
           }
         },
         error: err => {

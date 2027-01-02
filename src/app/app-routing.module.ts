@@ -338,7 +338,6 @@ const routes: Routes = [
             (m) => m.AllUserDetailsModule,
           ),
       },
-
       // Editors Dashboard
       {
         path: 'ManuscriptCrudDashboard',

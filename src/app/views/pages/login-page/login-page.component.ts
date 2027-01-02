@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import { ChangeDetectionStrategy,  ChangeDetectorRef,  Component,  ElementRef,  Inject,  Input,  OnInit,  TemplateRef,  ViewChild,} from '@angular/core';
+import { ChangeDetectionStrategy,  ChangeDetectorRef,  Component,  ElementRef,  Inject,  Input,  OnDestroy,  OnInit,  TemplateRef,  ViewChild,} from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,6 +12,7 @@ import {
 } from '@angular/forms';
 import swal from 'sweetalert2';
 import Swal from 'sweetalert2';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
 import { CookieService } from 'ngx-cookie-service';
 import { MouDocumentsService } from 'src/app/_services/mou-documents.service';
@@ -20,7 +21,7 @@ import { MouDocumentsService } from 'src/app/_services/mou-documents.service';
   templateUrl: './login-page.component.html',
   standalone: false,styleUrls: ['./login-page.component.scss'],
 })
-export class LoginPageComponent implements OnInit {
+export class LoginPageComponent implements OnInit, OnDestroy {
   registrationNumber: any;
   EmployeeDetails: any[] = [];
   regdId: any;
@@ -43,6 +44,9 @@ export class LoginPageComponent implements OnInit {
   ProofNumber: any;
   ProofName: any;
   SecretKey: any;
+  isPageLocked = false;
+  lockoutRemaining = '';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     public formBuilder: UntypedFormBuilder,
@@ -50,12 +54,62 @@ export class LoginPageComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private cookieService: CookieService,
-    private mouDocumentsService: MouDocumentsService
+    private mouDocumentsService: MouDocumentsService,
+    private lockoutService: LoginLockoutService
   ) {}
 
   ngOnInit(): void {
     this.cookieService.delete('authData');
     this.AuthSession.clearSession();
+    this.syncLockoutState();
+  }
+
+  ngOnDestroy(): void {
+    this.clearLockoutTimer();
+  }
+
+  private clearLockoutTimer(): void {
+    if (this.lockoutTimer) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    if (this.lockoutService.isLocked()) {
+      this.isPageLocked = true;
+      this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+      this.formdata.disable({ emitEvent: false });
+
+      if (!this.lockoutTimer) {
+        this.lockoutTimer = setInterval(() => {
+          if (this.lockoutService.isLocked()) {
+            this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+          } else {
+            this.clearLockoutTimer();
+            this.isPageLocked = false;
+            this.lockoutRemaining = '';
+            this.formdata.enable({ emitEvent: false });
+          }
+        }, 1000);
+      }
+    } else {
+      this.clearLockoutTimer();
+      this.isPageLocked = false;
+      this.lockoutRemaining = '';
+      if (this.formdata.disabled) {
+        this.formdata.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private showPageLockedAlert(): void {
+    swal.fire({
+      title: 'Login Temporarily Locked',
+      text: this.lockoutService.getLockoutMessage(),
+      icon: 'error',
+      confirmButtonText: 'OK',
+    });
   }
 
   formdata = new FormGroup({
@@ -90,6 +144,11 @@ export class LoginPageComponent implements OnInit {
   }
 
   OnSubmit() {
+    if (this.lockoutService.isLocked()) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
     var DataX = this.formdata.value;
     var uid = DataX.Email ?? '';
     var password = DataX.password ?? '';
@@ -105,6 +164,12 @@ export class LoginPageComponent implements OnInit {
 
   LoginFailed(_NewError: any) {
     this.isLoginFailed = true;
+    const lockoutResult = this.lockoutService.recordFailure();
+    if (lockoutResult.isLocked) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
     swal.fire({
       title: 'Login Failed',
       text: 'Login details are Invalid!',
@@ -219,6 +284,7 @@ export class LoginPageComponent implements OnInit {
 
           // Stringify and store the object in cookies
           this.cookieService.set('authData', JSON.stringify(userCookiesData));
+          this.lockoutService.reset();
 
           swal.fire({
             title: 'Login Successful',
@@ -232,6 +298,11 @@ export class LoginPageComponent implements OnInit {
           this.EmployeeDetails = [];
           this.showNoDataFoundMessage = true;
           this.isLoginFailed = true;
+          const lockoutResult = this.lockoutService.recordFailure();
+          if (lockoutResult.isLocked) {
+            this.syncLockoutState();
+            this.showPageLockedAlert();
+          }
         }
       },
       error: (err) => {

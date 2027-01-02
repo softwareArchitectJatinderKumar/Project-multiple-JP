@@ -24,7 +24,9 @@ export class AllUserDetailsComponent implements OnInit {
   userId: any; serverUrl: any; supervisorName: any; departmentName: any;
   candidateName: any;
   MenuBar: any;
-  Users: any;
+  Users: any[] = [];
+  filteredUsers: any[] = [];
+  searchTerm: string = '';
   constructor(
     private storageService: StorageService,
     private authService: AuthService,
@@ -92,12 +94,53 @@ export class AllUserDetailsComponent implements OnInit {
       if (response.item1 && response.item1.length > 0) {
         this.UserData = response.item1;
         this.Users = this.UserData;
-        // console.log(JSON.stringify(this.Users))
       }
       else {
         this.Users = [];
       }
+      this.applySearchFilter();
     });
+  }
+
+  onSearchChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchTerm = input.value ?? '';
+    this.applySearchFilter();
+  }
+
+  clearSearch(): void {
+    this.searchTerm = '';
+    this.applySearchFilter();
+  }
+
+  applySearchFilter(): void {
+    const term = this.searchTerm.trim().toLowerCase();
+    if (!term) {
+      this.filteredUsers = [...this.Users];
+    } else {
+      this.filteredUsers = this.Users.filter((user: any) => {
+        const isInactive =
+          (user.isActive == '0' && user.isApproved == '0') ||
+          (user.isActive == 'False' && user.isApproved == 'False');
+        const statusText = isInactive ? 'inactive' : 'active';
+        const roleText = this.getUserRoleText(user.userRole);
+
+        const searchableValues = [
+          user.candidateName,
+          user.departmentName,
+          user.designation,
+          user.mobileNumber,
+          user.emailId,
+          roleText,
+          statusText
+        ];
+
+        return searchableValues.some(val =>
+          String(val ?? '').toLowerCase().includes(term)
+        );
+      });
+    }
+    this.currentPage = 1;
   }
 
   isLoading: boolean[] = [];
@@ -107,12 +150,12 @@ export class AllUserDetailsComponent implements OnInit {
   itemsPerPage = 15;
 
   get totalPages(): number {
-    return Math.ceil(this.Users.length / this.itemsPerPage);
+    return Math.ceil(this.filteredUsers.length / this.itemsPerPage);
   }
 
   get paginatedUsers() {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    return this.Users.slice(startIndex, startIndex + this.itemsPerPage);
+    return this.filteredUsers.slice(startIndex, startIndex + this.itemsPerPage);
   }
 
   nextPage() {

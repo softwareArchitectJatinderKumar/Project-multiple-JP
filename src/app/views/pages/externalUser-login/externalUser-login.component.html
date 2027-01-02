@@ -86,14 +86,20 @@
                     </div>
                   </div>
 
+                  <!-- Page Lockout Warning -->
+                  <div class="alert alert-danger py-2" *ngIf="isPageLocked" role="alert">
+                    <i class="bi bi-shield-lock-fill me-2"></i>
+                    Too many failed attempts. Login is locked for <strong>{{ lockoutRemaining }}</strong>.
+                  </div>
+
                   <!-- Error Message -->
-                  <div class="alert alert-danger py-2" *ngIf="errorMessage" role="alert">
-                    <i class="bi bi-exclamation-circle me-2"></i>{{errorMessage}}
+                  <div class="alert alert-danger py-2" *ngIf="errorMessage && !isPageLocked" role="alert">
+                    <i class="bi me-2" [ngClass]="isAccountLockedError ? 'bi-lock-fill' : 'bi-exclamation-circle'"></i>{{errorMessage}}
                   </div>
 
                   <!-- Action Buttons -->
                   <div class="d-grid gap-2 mt-4">
-                    <button type="submit" class="btn btn-primary btn-login">
+                    <button type="submit" class="btn btn-primary btn-login" [disabled]="isLoading || isPageLocked">
                       <i class="bi bi-box-arrow-in-right me-2"></i>Login
                     </button>
                     <button type="button" (click)="VisitUrl(BookId, name, 'signup')"

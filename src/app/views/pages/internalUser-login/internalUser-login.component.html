@@ -72,8 +72,13 @@
                 </div>
               </div>
 
+              <div class="alert alert-danger py-2 mb-3" *ngIf="isPageLocked" role="alert">
+                <i class="bi bi-shield-lock-fill me-2"></i>
+                Too many failed attempts. Login is locked for <strong>{{ lockoutRemaining }}</strong>.
+              </div>
+
               <div class="d-grid">
-                <button type="submit" class="btn btn-brand btn-lg" [disabled]="formdata.invalid">
+                <button type="submit" class="btn btn-brand btn-lg" [disabled]="formdata.invalid || isPageLocked">
                   <i class="bi bi-box-arrow-in-right me-2"></i> Login
                 </button>
               </div>

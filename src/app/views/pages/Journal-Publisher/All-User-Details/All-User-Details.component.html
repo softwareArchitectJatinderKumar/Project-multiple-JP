@@ -18,14 +18,45 @@
             <p class="page-subtitle mb-0">Approve or disapprove user accounts and trigger password resets</p>
           </div>
         </div>
-        <span class="stat-pill" *ngIf="this.Users?.length > 0">
+        <span class="stat-pill" *ngIf="Users.length > 0">
           <i class="bi bi-person-lines-fill me-1"></i> Total Users: <strong>{{ this.Users.length }}</strong>
         </span>
       </div>
     </div>
 
     <!-- Users Table Card -->
-    <div class="content-card" *ngIf="this.Users?.length > 0; else noRecords">
+    <div class="content-card" *ngIf="Users.length > 0; else noRecords">
+      <!-- Search Toolbar -->
+      <div class="search-toolbar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div class="input-group search-input-group">
+          <span class="input-group-text">
+            <i class="bi bi-search"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by name, email, department, designation, mobile, role, or status..."
+            [value]="searchTerm"
+            (input)="onSearchChange($event)"
+            aria-label="Search users"
+          />
+          <button
+            *ngIf="searchTerm"
+            type="button"
+            class="btn btn-clear-search"
+            (click)="clearSearch()"
+            title="Clear search"
+            aria-label="Clear search"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <span class="small text-muted text-nowrap">
+          Showing <strong>{{ filteredUsers.length }}</strong> of <strong>{{ Users.length }}</strong> users
+        </span>
+      </div>
+
+      <ng-container *ngIf="filteredUsers.length > 0; else noSearchMatches">
       <div class="table-responsive">
         <table id="UserslDataTableY" class="table table-hover align-middle dashboard-table mb-0">
           <thead>
@@ -110,6 +141,18 @@
           </button>
         </div>
       </div>
+      </ng-container>
+
+      <ng-template #noSearchMatches>
+        <div class="text-center py-5 px-3">
+          <i class="bi bi-search text-muted fs-2 d-block mb-2"></i>
+          <h2 class="h6 fw-bold text-dark mb-1">No matching records found</h2>
+          <p class="small text-muted mb-3">No users match "{{ searchTerm }}".</p>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearSearch()">
+            <i class="bi bi-x-circle me-1"></i> Clear Search
+          </button>
+        </div>
+      </ng-template>
     </div>
 
     <ng-template #noRecords>

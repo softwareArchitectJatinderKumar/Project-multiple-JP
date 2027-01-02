@@ -97,7 +97,7 @@ export class AddNewIssuePageComponent implements OnInit {
 
   loadJournals() {
     this.isLoading = true;
-    const minLoadingTime = 1500; // 2.5 seconds
+    const minLoadingTime = 100;
     const startTime = Date.now();
     this.journalWebApiService.GetAllBooksDetails().pipe(
       finalize(() => {
@@ -116,32 +116,51 @@ export class AddNewIssuePageComponent implements OnInit {
       error: (error: any) => {
         this.dataShowing = false;
         console.error('Error fetching data', error);
-        // this.LoginFalied();
       },
       complete: () => {
         this.dataShowing = true;
       }
     });
-
   }
-  setCurrentJournalValues() {
-    this.currentJournalVolume = null; // Default value if not found
-    const filteredJournals = this.journalListsData.filter(j => j.id == this.BookId);
-    this.currentJournalVolume = filteredJournals[0].volume; // Get the volume of the first matched journal
 
+  setCurrentJournalValues() {
+    this.currentJournalVolume = null;
+    this.JournalVolumeNo = null;
+    this.currentIssueNumber = 1;
+    this.JournalIssueNo = 1;
+
+    const matchedJournal = this.journalListsData.find(j => j.id == this.BookId);
+    if (!matchedJournal) {
+      return;
+    }
+
+    this.JournalIdString = matchedJournal.journalId;
+    this.currentJournalTitle = matchedJournal.journalTitle || this.currentJournalTitle;
+    this.JournalVolumeNo = this.currentJournalVolume = matchedJournal.volume;
+    this.JournalIssueNo = this.currentIssueNumber =
+      matchedJournal.issueNumber || matchedJournal.issue || 1;
   }
 
   currentJournalId: any;
   currentJournalTitle: any;
   currentJournalVolume: any;
+  JournalVolumeNo: any;
+  currentIssueNumber: any = 1;
+  JournalIssueNo: any = 1;
+
   setJournalId() {
-    let idx = this.journalListsData.find(
+    const idx = this.journalListsData.find(
       journal => journal.id == this.JournalTitle
     );
+    if (!idx) {
+      return;
+    }
     this.currentJournalId = idx.id;
     this.JournalIdString = idx.journalId;
     this.currentJournalTitle = idx.journalTitle;
-    this.currentJournalVolume = idx.volume;
+    this.JournalVolumeNo = this.currentJournalVolume = idx.volume;
+    this.JournalIssueNo = this.currentIssueNumber =
+      idx.issueNumber || idx.issue || 1;
   }
   onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0] || null;
@@ -211,35 +230,38 @@ export class AddNewIssuePageComponent implements OnInit {
 
 
   onSubmit(): void {
-    if (this.journalForm.invalid) return;
+    this.isForm1Submitted = true;
+
+    if (this.authorInput && this.authorInput.trim()) {
+      const splitAuthors = this.authorInput
+        .trim()
+        .split(',')
+        .map(a => a.trim())
+        .filter(a => a);
+      this.authors.push(...splitAuthors);
+      this.authors = [...new Set(this.authors)];
+      this.authorInput = '';
+    }
+
+    if (this.journalForm.invalid || !this.IssueFileData) return;
+
     this.isLoading = true;
-    const minLoadingTime = 1500; // 2.5 seconds
+    const minLoadingTime = 100;
     const startTime = Date.now();
     const formData = new FormData();
     const formValue = this.journalForm.value;
-
-    // this.AuthorName:
-    // for (const key in formValue) {
-    //   if (formValue.hasOwnProperty(key)) {
-    //     formData.append(key, formValue[key]);
-    //   }
-    // }
 
     formData.append('JournalId', this.currentJournalId);
     formData.append('AuthorName', this.authors.join(', '));
     formData.append('PageNumber', formValue.PageNumber);
     formData.append('JournalTitle', this.currentJournalTitle);
     formData.append('Volume', this.currentJournalVolume);
+    formData.append('IssueNumber', this.currentIssueNumber);
     formData.append('PublishDate', formValue.PublishDate);
     formData.append('IssueTitle', formValue.IssueTitle);
     formData.append('IssueFileName', this.IssueFileName);
     formData.append('IssueFileData', this.IssueFileData);
     formData.append('IssueDescription', formValue.IssueDescription);
-
-    // console.log('Submitting Form Data:');
-    // formData.forEach((value, key) => {
-    //   console.log(key + ':', value);
-    // });
 
     this.journalWebApiService.AddNewIssuesDetails(formData)
       .pipe(
@@ -253,30 +275,51 @@ export class AddNewIssuePageComponent implements OnInit {
       )
       .subscribe({
         next: (data) => {
-          // let result = data.item1[0]['returnData'];
-          let errorCode = data.item1[0]['returnData'];
+          const errorCode =
+            data?.item1?.[0]?.['returnData'] ??
+            data?.item1?.[0]?.['ReturnData'];
 
           if (errorCode > 0) {
             Swal.fire({
               title: 'Issues are uploaded successfully ',
-              text: "",
+              text: '',
               icon: 'success',
+            }).then(() => {
+              window.location.reload();
             });
           } else if (errorCode == -1) {
-            Swal.fire({ title: 'Max issues are already uploaded', icon: 'error' });
+            Swal.fire({
+              title: 'Max issues are already uploaded',
+              icon: 'error',
+            }).then(() => {
+              window.location.reload();
+            });
           } else {
-            Swal.fire({ title: 'Some Technical Issue', text: "", icon: 'error' });
+            Swal.fire({
+              title: 'Some Technical Issue',
+              text: '',
+              icon: 'error',
+            }).then(() => {
+              window.location.reload();
+            });
           }
         },
-        error: () => {
+        error: (err: any) => {
+          const statusText = err?.status ? ` (Status ${err.status})` : '';
+          const detailMsg =
+            err?.error?.title ||
+            err?.error?.message ||
+            err?.message ||
+            'Unable to complete the request. Please try again later.';
           Swal.fire({
-            title: 'Error Occurred',
-            text: 'Unable to complete the request. Please try again later.',
+            title: `Error Occurred${statusText}`,
+            text: detailMsg,
             icon: 'error',
+          }).then(() => {
+            window.location.reload();
           });
         }
       });
-
   }
 
 
@@ -303,6 +346,52 @@ export class AddNewIssuePageComponent implements OnInit {
 
   removeAuthor(index: number): void {
     this.authors.splice(index, 1);
+  }
+
+  UpdateVolume(): void {
+    if (this.currentJournalVolume >= +this.JournalVolumeNo + 1) {
+      Swal.fire({
+        title: 'Cannot increase more than 1 above the original volume.',
+        icon: 'warning',
+      });
+    } else {
+      this.currentJournalVolume++;
+    }
+  }
+
+  UpdateVolume2(): void {
+    if (this.currentJournalVolume <= this.JournalVolumeNo) {
+      Swal.fire({
+        title: 'Cannot reduce below the original volume.',
+        icon: 'warning',
+      });
+      this.currentJournalVolume = this.JournalVolumeNo;
+    } else {
+      this.currentJournalVolume--;
+    }
+  }
+
+  UpdateIssueNumber(): void {
+    if (this.currentIssueNumber >= +this.JournalIssueNo + 1) {
+      Swal.fire({
+        title: 'Cannot increase more than 1 above the original issue number.',
+        icon: 'warning',
+      });
+    } else {
+      this.currentIssueNumber++;
+    }
+  }
+
+  UpdateIssueNumber2(): void {
+    if (this.currentIssueNumber <= this.JournalIssueNo) {
+      Swal.fire({
+        title: 'Cannot reduce below the original issue number.',
+        icon: 'warning',
+      });
+      this.currentIssueNumber = this.JournalIssueNo;
+    } else {
+      this.currentIssueNumber--;
+    }
   }
 }
 

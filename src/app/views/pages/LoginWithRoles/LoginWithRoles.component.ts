@@ -1,10 +1,11 @@
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors, FormControl } from '@angular/forms';
-import { Component, OnInit, } from '@angular/core';
+import { Component, OnDestroy, OnInit, } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   UntypedFormBuilder
 } from '@angular/forms';
 import swal from 'sweetalert2';
+import { LoginLockoutService } from 'src/app/_services/login-lockout.service';
 import { LoginSessionService } from 'src/app/_services/login-session.service';
 import { CookieService } from 'ngx-cookie-service';
 import { LpujournalbookService } from 'src/app/_services/lpujournalbook.service';
@@ -17,13 +18,16 @@ import { StorageService } from 'src/app/_services/storage.service';
   styleUrls: ['./LoginWithRoles.component.scss'], standalone: false
 
 })
-export class LoginWithRolesComponent implements OnInit {
+export class LoginWithRolesComponent implements OnInit, OnDestroy {
   registrationNumber: any; EmployeeDetails: any[] = []; regdId: any; DriveDropDown: any; showNoDataFoundMessage: boolean | undefined;
   UserData: any; isLoginFailed: boolean | undefined; EmployeeName: any; EmployeeCode: any; Department: any;
   DepartmentName: any; loadingIndicator: boolean | undefined; CandidateName: any; UserId: any;
   Designation: any; EmailId: any; MobileNo: any; UserRole: any; SupervisorName: any; ProofNumber: any; ProofName: any;
   SecretKey: any; BookId: any; name: any; isForm1Submitted: boolean = false;
   JournalTitle: any; errorMessage: any;
+  isPageLocked = false;
+  lockoutRemaining = '';
+  private lockoutTimer: ReturnType<typeof setInterval> | null = null;
   UserLoginForm!: FormGroup;
   Email: any;
   selectedRole: any = '-1';
@@ -40,7 +44,8 @@ export class LoginWithRolesComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private cookieService: CookieService,
-    private lpuWebServices: LpujournalbookService
+    private lpuWebServices: LpujournalbookService,
+    private lockoutService: LoginLockoutService
 
   ) {
 
@@ -56,8 +61,58 @@ export class LoginWithRolesComponent implements OnInit {
     this.JournalTitle = this.name.replace(/-/g, ' ');
 
     this.loadForm();
+    this.syncLockoutState();
+  }
 
+  ngOnDestroy(): void {
+    this.clearLockoutTimer();
+  }
 
+  private clearLockoutTimer(): void {
+    if (this.lockoutTimer) {
+      clearInterval(this.lockoutTimer);
+      this.lockoutTimer = null;
+    }
+  }
+
+  private syncLockoutState(): void {
+    if (this.lockoutService.isLocked()) {
+      this.isPageLocked = true;
+      this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+      this.formdata.disable({ emitEvent: false });
+
+      if (!this.lockoutTimer) {
+        this.lockoutTimer = setInterval(() => {
+          if (this.lockoutService.isLocked()) {
+            this.lockoutRemaining = this.lockoutService.getRemainingFormatted();
+          } else {
+            this.clearLockoutTimer();
+            this.isPageLocked = false;
+            this.lockoutRemaining = '';
+            this.errorMessage = '';
+            this.formdata.enable({ emitEvent: false });
+          }
+        }, 1000);
+      }
+    } else {
+      this.clearLockoutTimer();
+      this.isPageLocked = false;
+      this.lockoutRemaining = '';
+      if (this.formdata.disabled) {
+        this.formdata.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private showPageLockedAlert(): void {
+    const message = this.lockoutService.getLockoutMessage();
+    this.errorMessage = message;
+    swal.fire({
+      title: 'Login Temporarily Locked',
+      text: message,
+      icon: 'error',
+      confirmButtonText: 'OK',
+    });
   }
 
 
@@ -107,6 +162,11 @@ export class LoginWithRolesComponent implements OnInit {
   submitted: boolean = false;
 
   OnSubmit() {
+    if (this.lockoutService.isLocked()) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
     this.submitted = true;
     if (this.formdata.invalid) {
       return;
@@ -181,7 +241,15 @@ export class LoginWithRolesComponent implements OnInit {
   }
 
   private handleLoginFailure(message: string): void {
+    const lockoutResult = this.lockoutService.recordFailure();
     this.showNoDataFoundMessage = true;
+
+    if (lockoutResult.isLocked) {
+      this.syncLockoutState();
+      this.showPageLockedAlert();
+      return;
+    }
+
     this.errorMessage = message;
 
     swal.fire({
@@ -252,6 +320,7 @@ export class LoginWithRolesComponent implements OnInit {
       this.handleLoginFailure("Not Allowed. Forbidden Access !!")
     }
     else {
+      this.lockoutService.reset();
       this.AuthSession.addToSession(this.UserData);
       switch (this.selectedRole) {
         case '0':

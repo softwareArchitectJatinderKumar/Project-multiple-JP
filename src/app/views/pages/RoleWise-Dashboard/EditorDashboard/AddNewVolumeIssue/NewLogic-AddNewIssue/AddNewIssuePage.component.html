@@ -31,22 +31,61 @@
         <div class="row g-3 align-items-center">
           <div class="col-md-3">
             <div class="meta-label">Journal Id</div>
-            <div class="meta-value text-brand">{{ currentJournalId }}</div>
+            <div class="meta-value text-brand">{{ JournalIdString || currentJournalId }}</div>
           </div>
-          <div class="col-md-6">
+          <div class="col-md-9">
             <div class="meta-label">Journal Title</div>
             <div class="meta-value">{{ currentJournalTitle }}</div>
-          </div>
-          <div class="col-md-3">
-            <div class="meta-label">Volume No.</div>
-            <div class="meta-value text-brand">{{ currentJournalVolume }}</div>
           </div>
         </div>
       </div>
 
       <div class="p-4">
         <form [formGroup]="journalForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data">
+          <!-- Volume & Issue Steppers -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="stepper-card">
+                <label class="form-label fw-semibold mb-2">Journal Volume No.</label>
+                <div class="d-flex align-items-center gap-3">
+                  <button type="button" class="btn btn-stepper" (click)="UpdateVolume2()" aria-label="Decrease volume number">
+                    <i class="bi bi-dash-lg"></i>
+                  </button>
+                  <span class="stepper-value">{{ currentJournalVolume }}</span>
+                  <button type="button" class="btn btn-stepper" (click)="UpdateVolume()" aria-label="Increase volume number">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="stepper-card">
+                <label class="form-label fw-semibold mb-2">Journal Issue No.</label>
+                <div class="d-flex align-items-center gap-3">
+                  <button type="button" class="btn btn-stepper" (click)="UpdateIssueNumber2()" aria-label="Decrease issue number">
+                    <i class="bi bi-dash-lg"></i>
+                  </button>
+                  <span class="stepper-value">{{ currentIssueNumber }}</span>
+                  <button type="button" class="btn btn-stepper" (click)="UpdateIssueNumber()" aria-label="Increase issue number">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="row g-3">
+            <!-- Publication Title -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Publication Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title"
+                [ngClass]="{'is-invalid': form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)}">
+              <div *ngIf="form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)"
+                class="invalid-msg mt-1">
+                Please enter a valid Issue Title.
+              </div>
+            </div>
+
             <!-- Authors -->
             <div class="col-12">
               <label class="form-label fw-semibold">Author Name <span class="text-danger">*</span></label>
@@ -104,17 +143,6 @@
               </div>
             </div>
 
-            <!-- Publication Title -->
-            <div class="col-12">
-              <label class="form-label fw-semibold">Publication Title <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="IssueTitle" placeholder="Provide Issue Title"
-                [ngClass]="{'is-invalid': form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)}">
-              <div *ngIf="form1['IssueTitle'].invalid && (form1['IssueTitle'].touched || isForm1Submitted)"
-                class="invalid-msg mt-1">
-                Please enter a valid Issue Title.
-              </div>
-            </div>
-
             <!-- Issue Description -->
             <div class="col-12">
               <label for="IssueDescription" class="form-label fw-semibold">Issue Description <span class="text-danger">*</span></label>
@@ -130,7 +158,7 @@
           </div>
 
           <div class="d-flex justify-content-end mt-4 pt-3 border-top">
-            <button type="submit" class="btn btn-brand px-4" [disabled]="journalForm.invalid || !IssueFileData">
+            <button type="submit" class="btn btn-brand px-4 py-2" [disabled]="journalForm.invalid || !IssueFileData">
               <i class="bi bi-cloud-arrow-up me-2"></i> Publish Issues
             </button>
           </div>

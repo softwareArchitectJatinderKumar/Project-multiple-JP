@@ -1,4 +1,4 @@
-﻿.dashboard-page {
+.dashboard-page {
   min-height: calc(100vh - 220px);
   background-color: #FDFFF7;
 }
@@ -55,6 +55,44 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(231, 112, 0, 0.05);
+}
+
+.search-toolbar {
+  padding: 0.9rem 1.25rem;
+  background-color: #fff6ed;
+  border-bottom: 1px solid #ece3d8;
+}
+
+.search-input-group {
+  max-width: 520px;
+
+  .input-group-text {
+    background-color: #ffffff;
+    border-color: #dfd3c5;
+    color: #b35500;
+  }
+
+  .form-control {
+    border-color: #dfd3c5;
+    font-size: 0.85rem;
+
+    &:focus {
+      border-color: #e77000;
+      box-shadow: 0 0 0 0.2rem rgba(231, 112, 0, 0.15);
+    }
+  }
+
+  .btn-clear-search {
+    background-color: #ffffff;
+    border: 1px solid #dfd3c5;
+    border-left: none;
+    color: #666666;
+
+    &:hover {
+      color: #b91c1c;
+      background-color: #fef2f2;
+    }
+  }
 }
 
 .dashboard-table {
